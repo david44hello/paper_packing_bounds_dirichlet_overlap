@@ -1,0 +1,1900 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={The Classical Packing Bound for Dirichlet Drum Eigenvalues Always Has Room to Spare, and Slight Overlap of the Copies Costs Little},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Packing bounds for Dirichlet eigenvalue counts]{The Classical Packing Bound for Dirichlet Drum Eigenvalues Always Has Room to Spare, and Slight Overlap of the Copies Costs Little}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35P15; Secondary 35P20, 52C17, 49R05}
+\keywords{Dirichlet eigenvalues, P\'olya's conjecture, packing density, eigenvalue counting function, Weyl law, torsional rigidity, heat content}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25665551}{December 26, 2026, 19:15 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/MQJSZ.MJSZH}{mathpreprints.org/MQJSZ.MJSZH}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+P\'olya conjectured in 1954 that the number of Dirichlet eigenvalues of a bounded open set up to any energy is at most the leading term of Weyl's law.
+If rigid copies of the set pack large cubes with density $\rho$, a classical argument proves this bound for $\rho$ times the number of eigenvalues.
+In every dimension $d\ge2$ we show that this packing bound is never attained by a bounded nonempty open set.
+At every positive frequency we bound the relative gain from below, up to a dimensional constant, in terms of the torsional rigidity of the set, and also in terms of the average over the set of its chord length in a fixed direction.
+Slight overlap of the copies costs little: if the volumes of the copies, counted with multiplicity, have density $1/2\le\rho\le2$, it adds a relative error of at most a constant times a power of the overlap fraction, uniformly in the frequency.
+For this we extract disjoint open subsets from the overlapping copies. If we raise the frequency by a small factor, the number of eigenvalues lost is at most a constant times the Weyl term times a power of the overlap fraction, divided by the relative increase in frequency.
+For a bounded open set inside another one, the eigenvalue count falls below the Weyl term of the enclosing set by an amount controlled by the missing volume and the Dirichlet heat loss, up to an error linear in the heat loss of the enclosing set.
+When this error is negligible relative to the volume, we characterize asymptotic equality with the enclosing Weyl term at a single energy.
+In dimension $d\ge3$ we apply these estimates to stacks, which are sets whose parallel sections are almost all convex or empty, here with each section in a translate of a fixed box.
+A stack that fills a fixed fraction of its boxes satisfies P\'olya's conjecture with strict inequality at every frequency if its copies pack large cubes, or products of a bounded open set with large cubes of dimension at least two, sufficiently densely and with sufficiently small overlap, however the sections move.
+For packings of lower density the gain need not make up for the factor $\rho$, and the conjecture remains open.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/MQJSZ.MJSZH}{mathpreprints.org/MQJSZ.MJSZH} and \href{https://github.com/david44hello/paper_packing_bounds_dirichlet_overlap/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-26, 19:15 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25665551}{doi:10.5281/zenodo.25665551} (latest \href{https://doi.org/10.5281/zenodo.25665550}{25665550}) \textperiodcentered{} \href{https://github.com/david44hello/paper_packing_bounds_dirichlet_overlap/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction and results}
+
+In 1954 P\'olya \cite{Polya} conjectured that the number of Dirichlet eigenvalues of a bounded open set
+up to any energy is at most the leading term of Weyl's law. If rigid copies of the set pack large cubes with density $\rho$,
+a classical argument gives this bound for $\rho$ times the count. We show that this packing bound always
+has room to spare. We bound the gain from below at every positive frequency, up to a dimensional constant, and show that slight overlap
+of the copies adds only a small relative error, uniformly in the frequency.
+
+For bounded open $U\subset\mathbb R^d$ we write $N_U(E)$ for the
+number of Dirichlet eigenvalues through energy $E$, including
+ties and multiplicity, and call it the closed count. The eigenvalues $\lambda_j$ are those
+of the Laplacian with form domain $H^1_0(U)$. For $\gamma>0$
+we use
+\[
+ R_\gamma(U,E)=\sum_j(E-\lambda_j)_+^\gamma,\qquad
+ L_{\gamma,d}=\frac{\Gamma(1+\gamma)}
+ {(4\pi)^{d/2}\Gamma(1+\gamma+d/2)} .
+\]
+Use the same constant at $\gamma=0$, so $L_{0,d}$ is unit ball
+volume divided by $(2\pi)^d$. Constants with a subscript $d$
+may change at each occurrence and depend only on dimension. Constants with several subscripts depend only on the quantities named there.
+
+If $m_R$ pairwise disjoint rigid copies of $U$ fit in a cube of
+side $R$, Dirichlet monotonicity bounds their combined count by
+that of the cube. Dividing by $R^d$ and taking the upper limit at
+fixed frequency $k$ yields
+\[
+       \rho N_U(k^2)\le L_{0,d}|U|k^d,\qquad
+       \rho=\limsup_{R\to\infty}m_R|U|/R^d .
+\]
+This is the classical packing argument of P\'olya.
+See \cite[Theorem~1, (1.4)]{Urakawa} for lattice packings,
+\cite[Theorem~1]{Coleman} for the Lipschitz case and
+\cite[Theorem~1.8]{FLP} for bounded open sets.
+For products with a P\'olya factor of dimension at least two,
+see \cite[Theorem~2.8]{Laptev}. Jiang and Lin
+\cite[Theorems~1.10 and 2.3]{JL} give quantitative improvements
+for strip tilings and for products of an interval with a set that satisfies P\'olya's conjecture.
+
+Theorems~\ref{ts:torsion} and \ref{cs:chord} give a strictly
+smaller right side. For example, let $d\ge3$, let $\mathcal T(U)$ be the torsional
+rigidity defined in Section~\ref{ts:section}, and put $M=k^2\mathcal T(U)/|U|$. Theorem~\ref{ts:torsion} gives
+\[
+       \rho N_U(k^2)\le L_{0,d}|U|k^d\left(1-\frac{c_d}{(1+M)\log(\mathrm e+M)}\right)\qquad(k>0)
+\]
+with $c_d>0$ depending only on $d$. If the copies in the cubes may overlap, let $\rho$ count their volumes with multiplicity. When
+$1/2\le\rho\le2$ and at most a fraction $\alpha_0$ of this total volume lies in overlaps, Theorem~\ref{ap:all} gives the same bound with the additional
+term $C_d\alpha_0^{1/(2d)}$ in the parentheses. The gain tends to zero as $k\to\infty$ and this term does not. When $\rho$ is not close to one, the gain need not make up for the factor $\rho$,
+and these bounds do not settle P\'olya's conjecture for $U$.
+
+Theorem~\ref{ts:stability} treats different pieces
+without a common scale, with a bounded attractive potential.
+It measures unused volume and internal cuts together through
+the loss of heat content at an independent exponential time.
+The gain is quadratic in the relative loss in dimension two,
+and linear up to a fourth power of a logarithm in higher dimensions. The error is linear in the integral of the potential and in the heat
+loss of the enclosing set, which can be omitted for cubes. Theorem~\ref{cs:product}
+estimates the count for open subsets of the product of a bounded open set with a cube of dimension at least two and any finite side.
+Theorem~\ref{ts:filler} uses exterior modes below the cutoff to
+control the torsion and chord bounds in general containers.
+Theorem~\ref{ap:disjoint} extracts disjoint subsets from overlapping sets, with a controlled loss of eigenvalues after a small
+increase in frequency.
+The final application, Corollary~\ref{ap:stacks}, gives strict inequality in P\'olya's conjecture at every energy, in dimension $d\ge3$, for stacks of
+convex sections in translated boxes that fill a fixed fraction of these boxes. It requires a packing of sufficiently
+high density with sufficiently small overlap, in
+cubes or in products of a bounded open base with cubes. If the cubes are intervals, the base itself has to satisfy P\'olya's inequality. The assertion at
+all energies without such a packing remains open here.
+
+The proofs use the phase comparison of our earlier paper \cite{Phase}, which follows the unitary phase count of
+Blanchi \cite{Blanchi}, and the lower bound for the count in \cite{Means}. New here are the perturbation estimate with an attractive potential,
+the filling of the exterior of the enclosing set, the gains from torsion and chords, the extraction of disjoint sets with
+controlled loss, and the application to moving boxes, uniform in their longer sides.
+
+\section{Torsion and concentration near a sphere}\label{ts:section}
+
+Throughout this section and the next, $F\subset S$ are bounded open
+sets in $\mathbb R^d$, $d\ge2$, and $L=L_{0,d}$. Put
+\[
+ X_S(a)=L_{1,d}|S|a^{1+d/2}-R_1(S,a),\qquad
+ \Psi_d(t)=
+ \begin{cases}
+ \sqrt t & d=2,\\
+ t\log(\mathrm e/t)&d\ge3 .
+ \end{cases}
+\]
+Write $\mathcal T(F)=\int_F w=\int_F|\nabla w|^2$ for the torsional
+rigidity, where $w\in H^1_0(F)$ solves $-\Delta w=1$. We set all
+spectral sums, counts and torsions of the empty set equal to zero.
+
+\begin{theorem}\label{ts:torsion}
+For $0<t<1/32$ and $a=1-t$,
+\begin{equation}\label{ts:nested}
+ N_F(1)\le N_S(a)+\frac{X_S(a)}t+
+                       C_d t\Psi_d(t)\mathcal T(F).
+\end{equation}
+Suppose that for every $R>0$ there are $m_R\ge0$ pairwise disjoint rigid copies of a fixed bounded
+nonempty open set $U$ inside a cube of side $R$, and let
+$\rho=\limsup_{R\to\infty}m_R|U|/R^d$. For $k>0$ put
+$M=k^2\mathcal T(U)/|U|$. Then
+\begin{equation}\label{ts:packing}
+ \rho\frac{N_U(k^2)}{L k^d |U|}
+ \le 1-c_d
+ \begin{cases}
+ (1+M)^{-2}&d=2,\\
+ ((1+M)\log(\mathrm e+M))^{-1}&d\ge3 .
+ \end{cases}
+\end{equation}
+\end{theorem}
+
+The first estimate uses two properties of the counted space.
+After imposing orthogonality to the modes of $S$ through $a$
+and at most $X_S(a)/t$ further linear conditions, every remaining
+state has at least half its squared Fourier norm in the shell
+$E_t$ below. The remaining space may be zero. The
+Dirichlet condition on $F$ lets us write each Fourier coefficient
+as an integral against the Fourier transform of $\nabla w$.
+An angular estimate limits how many independent states can
+concentrate there.
+
+In the rest of this section keep $0<t<1/32$ and $a=1-t$.
+We use complex spaces and the unitary Fourier transform of the
+zero extension. Let $Y_0$ be the span of the Dirichlet modes of $F$
+through energy one, restricted by orthogonality to the modes of $S$
+through $a$. Define
+\[
+ E_t=\{p:1-5t\le |p|^2\le1+8t\},\qquad
+ M_t(q)=1+t^{-1}\big||q|^2-1\big|.
+\]
+
+\begin{lemma}\label{ts:band}
+For every orthonormal list $u_j$ in $Y_0$,
+\begin{equation}\label{ts:leak}
+ \sum_j\int (a-|q|^2)_+|\widehat u_j(q)|^2\,dq\le X_S(a).
+\end{equation}
+After at most $X_S(a)/t$ further linear conditions, all remaining
+$u$ satisfy
+\begin{equation}\label{ts:restriction}
+ \int_{E_t}|\widehat u|^2\ge\tfrac12\|u\|_2^2,\qquad
+ \int M_t|\widehat u|^2\le 5\|u\|_2^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Adjoin the removed modes of $S$ to the list. Bessel's inequality
+on plane waves restricted to $S$ bounds the sum on the enlarged
+list by
+\[
+ (2\pi)^{-d}|S|\int (a-|q|^2)_+\,dq=L_{1,d}|S|a^{1+d/2}.
+\]
+The added modes contribute at least $R_1(S,a)$ by Plancherel,
+giving \eqref{ts:leak}. Discard the eigenspaces above $t$ of this
+nonnegative quadratic form on $Y_0$. Each remaining unit vector
+has
+\[
+ \int (a-|q|^2)_+|\widehat u|^2\le t,\qquad
+ \int (|q|^2-1)_+|\widehat u|^2
+ \le\int(1-|q|^2)_+|\widehat u|^2\le 2t .
+\]
+Here we used the Rayleigh bound on the entire counted space.
+The two tails outside $E_t$ have mass at most $1/4$ each.
+Adding the absolute energy deviations gives the weight estimate.
+\end{proof}
+
+\begin{lemma}\label{ts:angular}
+For $\xi\in\mathbb R^d$ write $s=|\xi|$ and
+$J_t(\xi)=\int_{E_t}M_t(p-\xi)^{-1}\,dp$. For $s>4$,
+$J_t(\xi)\le C_dt^2/s^2$. For $0<s\le4$,
+\begin{equation}\label{ts:shift}
+ J_t(\xi)\le C_dt
+ \begin{cases}
+ \min\{1,\sqrt{t/s}\}&d=2,\\
+ \min\{1,(t/s)\log(\mathrm e/t)\}&d\ge3.
+ \end{cases}
+\end{equation}
+In particular $\sup_\xi |\xi|^2 J_t(\xi)\le C_dt\Psi_d(t)$.
+\end{lemma}
+
+\begin{proof}
+The first assertion follows from $|E_t|\le C_dt$ and
+$|p-\xi|^2-1\ge c s^2$ there. For $0<s\le4$ fix the radius of
+$p\in E_t$. The condition $\big||p-\xi|^2-1\big|\le z$ restricts
+the component of $p/|p|$ along $\xi$ to an interval of length
+at most $Cz/s$. This component under uniform probability has a
+bounded density for $d\ge3$ and the arcsine density for $d=2$.
+The fraction of directions is bounded by $C_d(z/s)^\alpha$ with
+$\alpha=1$ and $1/2$, respectively. Take $z=t$ and then the
+successive doubled widths up to the first one exceeding $32$.
+On each new part the weight is at most $2t/z$. Sum these bounds,
+also use the trivial bound one for the angular average, and
+integrate radially. This gives \eqref{ts:shift}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ts:torsion}]
+Put $H=-\nabla w$ on $F$ and extend by zero. Testing
+$\operatorname{div} H=1$ in $F$ by
+$u(x)\exp(-ip\cdot x)\in H^1_0(F)$ gives
+\begin{equation}\label{ts:identity}
+ \widehat u(p)=(2\pi)^{-d/2}\int i(p-q)\cdot
+                      \widehat H(p-q)\widehat u(q)\,dq .
+\end{equation}
+The integral converges absolutely for each $p$ by Cauchy--Schwarz
+since $u\in H^1$ and $H\in L^2$. Restrict the output of this kernel
+to $E_t$ and divide its input columns by $\sqrt{M_t(q)}$. Denote
+the resulting operator by $A_t$. Changing variables to $\xi=p-q$
+gives
+\begin{equation}\label{ts:hs}
+ \|A_t\|_{\mathrm{HS}}^2\le (2\pi)^{-d}\|H\|_2^2
+             \sup_\xi |\xi|^2J_t(\xi)
+ \le C_d t\Psi_d(t)\|H\|_2^2 .
+\end{equation}
+By \eqref{ts:restriction} the operator is bounded below by
+$1/\sqrt{10}$ in norm on the image under
+$u\mapsto\sqrt{M_t}\widehat u$ of the remaining space. Its
+dimension is therefore at most $10\|A_t\|_{\mathrm{HS}}^2$.
+Restoring the discarded dimensions and using
+$\|H\|_2^2=\mathcal T(F)$ proves \eqref{ts:nested}.
+
+For the packing bound take $S$ to be the cube and $F$ the union,
+both dilated by $k$. Counts and torsions add on disjoint open
+pieces, including those with touching boundaries, by the direct sum
+decomposition of the Dirichlet form. Also
+$\mathcal T(kU)=k^{d+2}\mathcal T(U)$. Divide by $L|S|$ and let
+$R$ tend to infinity along a subsequence giving $\rho$. The count
+and first mean on the cube have their leading asymptotics by
+Riemann sums. Thus the left side of \eqref{ts:packing} is at most
+$(1-t)^{d/2}+C_dt\Psi_d(t)M$, using $\rho\le1$. Choose $t$ to be
+a sufficiently small dimensional multiple of the corresponding
+function of $M$ in \eqref{ts:packing} to make the last term
+at most $t/2$. Since $d\ge2$, this proves the claim.
+\end{proof}
+
+\section{Stability of the enclosing count}\label{ts:powersection}
+
+Let $F\subset S$ be bounded open sets in $\mathbb R^d$, $d\ge2$,
+$V=|S|>0$, and $L=L_{0,d}$. Write
+\[
+ D_U=\min_{v\in H^1_0(U)}
+          \int_U\big(|1-v|^2+|\nabla v|^2\big).
+\]
+The minimizer $v_U$ solves $v_U-\Delta v_U=1$ in $U$.
+Truncation gives $0\le v_U\le1$ and testing by $v_U$ gives
+$\int v_U=|U|-D_U$. Thus $D_U$ is the heat content lost at an
+independent exponential time of mean one, by the Laplace transform
+of the Dirichlet heat semigroup. Put
+\[
+ z=\frac{|S\setminus F|+D_F}{V},\qquad
+ \mathcal G_d(z)=
+ \begin{cases}
+ z^2& d=2,\\
+ z/\log^4(\mathrm e/z)&d\ge3,
+ \end{cases}
+ \qquad \mathcal G_d(0)=0.
+\]
+
+In the rest of this section $U\ge0$ is a bounded measurable potential on $F$ and not a set. Write
+$N_F(1;U)$ for the closed count of $-\Delta_F^D-U$ through one.
+
+\begin{theorem}\label{ts:stability}
+Let $C_*>0$. For any bounded open $F\subset S$ as above and any measurable $U$ on $F$ with $0\le U\le C_*$,
+\begin{equation}\label{ts:power}
+ N_F(1;U)\le L V-c_d V\mathcal G_d(z)
+             +C_{d,C_*}\left(D_S+\int_F U\right).
+\end{equation}
+If $S$ is a cube one can omit $D_S$ from the error.
+For a sequence of pairs in fixed dimension with $D_S=o(V)$,
+\[
+       N_F(1)\sim LV
+       \quad\Longleftrightarrow\quad |S\setminus F|+D_F=o(V).
+\]
+\end{theorem}
+
+In a cube, the set $F$ can in particular be the union of disjoint
+open pieces of arbitrary shapes. Then $N_F$ and $D_F$ are the
+sums of the corresponding quantities on the pieces. The term $D_F$
+detects internal cuts even when the unused volume vanishes.
+
+\subsection{A perturbation on a flat torus}
+
+We first prove the cube bound. Tile a larger cube of side $R$ by
+copies of $S$, taking integer multiples of its side tending to
+infinity. Identify opposite faces of the larger cube. Write
+$\mathbb T$ for this torus and $\mathcal F$ for the union of the
+corresponding copies of $F$. Their Dirichlet functions extend by
+zero to $H^1(\mathbb T)$. Put
+\[
+ f=1-v_{\mathcal F},\qquad H=-\nabla v_{\mathcal F}
+\]
+on $\mathbb T$, extending the minimizer by zero. Then
+$0\le f\le1$, $\int f=zR^d$, $\|f\|_2^2+\|H\|_2^2=zR^d$, and
+$f=\operatorname{div} H$ weakly inside $\mathcal F$.
+We will use the last identity to compare with a perturbation
+that lowers the free count by a multiple of $\lambda z R^d$ for
+a suitable small coupling $\lambda$.
+
+Write a point as $(x,y)$ with $x$ scalar. Use frequencies in
+$(2\pi/R)\mathbb Z^d$ and write $p=(p_1,p')$. Once for each dimension fix a smooth
+real radial multiplier $P(p')$ between zero and one, equal to
+one on $|p'|\le1/4$ and zero for $|p'|\ge3/8$.
+This cutoff depends only on dimension. Let $g$ be the convolution of $f$
+in $x$ only with a periodized smooth nonnegative probability
+density $K$ on the line. Choose $K$ of Schwartz class with Fourier support in
+$[-1/8,1/8]$ and
+$\|K'\|_1$ sufficiently small depending only on dimension, by
+dilating the normalized square of a real Schwartz function
+with compact Fourier support. Define transverse operators
+\[
+ B_0(p')=(1-|p'|^2)_+^{1/2},\quad W(x)=P g(x,\cdot)P,\quad
+ A(x)=\int_0^\infty e^{-s B_0} W(x)e^{-s B_0}\,ds .
+\]
+Here $g(x,\cdot)$ acts by multiplication. We have $0\le W\le I$.
+On the changing block $|p'|<1/2$ we have $B_0\ge(\sqrt3/2)I$,
+and $W$ vanishes on its complement. Hence $0\le A\le I$ and
+$B_0 A+A B_0=W$. Let $T=-\Delta_{\mathbb T}$ and
+$T_\lambda=T+\lambda W$, where $0<\lambda<1/8$.
+
+\begin{lemma}\label{ts:soft}
+Uniformly in $f$ as above, the number of eigenvalues of $T_\lambda$
+strictly below one satisfies
+\[
+        R^{-d}N_{T_\lambda}^{<}(1)
+                  \le L-c_d\lambda z+o(1)
+\]
+as $R\to\infty$ for fixed $\lambda$.
+\end{lemma}
+
+\begin{proof}
+Use the transverse subspace $|p'|^2<1$ of dimension $O_d(R^{d-1})$.
+The complementary subspace is invariant and contributes no
+eigenvalues below one. Imposing a zero trace at $x=0$ costs at
+most this dimension and yields Dirichlet end conditions on
+$[0,R]$. On the transverse subspace put $B=B_0-\lambda A$.
+This is positive definite, with
+\[
+            B^2=B_0^2-\lambda W+\lambda^2A^2 .
+\]
+Thus the negative index after the cut is at most that of the path
+form $\int_0^R(\|u'\|^2-\|B(x)u\|^2)\,dx$ with zero end values.
+
+Apply the finite matrix argument of \cite[Section 2.3, proof of
+Theorem 2.1]{Phase}, which uses the unitary phase count of Blanchi
+\cite[Lemma~4 and proof of Proposition~5]{Blanchi}, with the whole transverse space allowed at every cut
+in this finite system. It bounds $\pi$ times the negative index
+for a step comparison by the integral of the metric trace plus
+the sum of the costs at the cuts. Real trigonometric coordinates
+are available since the multipliers are even and $g$ is real.
+For two sampled values $B(x),B(y)$ the cost is at most
+$C\lambda\|A(x)-A(y)\|_1$, where here the norm is trace norm.
+Indeed only the block $|p'|<1/2$ changes, both metrics there lie
+between $I/2$ and $2I$, and the absolute logarithms of their
+relative eigenvalues are bounded by a constant times the
+absolute deviations from one. Take increasingly fine step
+approximations in operator norm at fixed $R$. Every fixed
+strictly negative space stays negative for sufficiently fine
+approximations. The resulting upper bound is
+\[
+              \int_0^R\operatorname{Tr}B\,dx
+                       +C\lambda\int_0^R\|A'(x)\|_1\,dx .
+\]
+Write $b_R=R^{1-d}\sum_{p'}P(p')^2$, tending to a positive
+dimensional constant. By the constant diagonal of $P^2$ and the
+integral for $A$ we have
+\[
+ \int\operatorname{Tr}A\ge\tfrac12\int\operatorname{Tr}W
+      =\tfrac12 b_R zR^d,\qquad
+ \int\|A'\|_1\le\int\|W'\|_1\le b_R\|K'\|_1 zR^d .
+\]
+For the latter split $\partial_x g$ into its two signs.
+Choose $C\|K'\|_1<1/4$. Finally
+$R^{1-d}\operatorname{Tr}B_0\to\pi L$ by a Riemann sum.
+This proves the lemma.
+\end{proof}
+
+\subsection{Changing the free dispersion}
+
+Let $s(p)=\big||p|^2-1\big|$. Fix $0<b<1/8$, set $D_b=\log(\mathrm e/b)$,
+and omit all frequencies with $s(p)<b$. This costs at most
+$(C_db+o(1))R^d$ conditions by Riemann sums. On the remaining
+frequencies use the positive weight
+\[
+ m(s)=
+ \begin{cases}
+ s & s\ge1,\\
+ s/D_b & b\le s<1,\ d\ge3,\\
+ s\big((b/s)^{1/8}+1/D_b\big)/2 & b\le s<1,\ d=2 .
+ \end{cases}
+\]
+We write $m$ also for the corresponding Fourier multiplier.
+All limits in $R$ below keep $b$ and the coupling fixed.
+
+\subsection{A bounded attractive potential}\label{cs:potentialproof}
+
+Extend the potential by zero off $F$ in each cube before
+repetition. In this subsection write $U$ for the resulting
+nonnegative potential on the full torus, bounded by $C_*$. The comparison will
+charge $U$ independently of the width of the omitted shell.
+
+\begin{lemma}\label{cs:signed}
+There is a dimensional $\delta_0>0$ such that for $0<\delta\le\delta_0$, on the space omitting $s(p)<b$,
+\[
+ n_-(T-1-\delta m+\lambda W-U)
+ \le (L-c_d\lambda z+o(1))R^d+C_{d,C_*}\int_{\mathbb T} U .
+\]
+Here $n_-$ denotes strict negative index, and $R\to\infty$ at
+fixed $b,\lambda$.
+\end{lemma}
+\begin{proof}
+We first prove on the \emph{full} torus that
+\begin{equation}\label{cs:soft}
+ n_-(T-1+\lambda W/2-2U)
+ \le (L-c_d\lambda z+o(1))R^d+C_{d,C_*}\int_{\mathbb T} U .
+\end{equation}
+Fix $0<\tau<1/4$. Split at $|p'|^2=1-\tau$ and bound $2U$ in
+forms by the direct sum of the compressions of $4U$ to the two
+blocks, using Cauchy--Schwarz. The other terms are block
+diagonal.
+
+On the outer block $|p'|^2\ge1-\tau$, $W$ vanishes. Remove
+all frequencies there with $|p|^2\le1+\tau$. This costs at
+most $(C_d\tau+o(1))R^d$ dimensions. On the rest, the negative
+index is at most the number of singular values above one of
+$2\sqrt U(T-1)^{-1/2}$ on these inputs. Above a fixed large
+frequency depending on $C_*$ its norm is at most $1/2$. Below
+that frequency the squared Hilbert--Schmidt norm is bounded by
+$C_{d,C_*}\int_{\mathbb T} U$ for large $R$, uniformly in the
+choice of $U$. Indeed use the diagonal in the exponential basis
+and a Riemann sum at fixed $\tau$. In the limiting integral,
+where $s=|p|^2-1\ge\tau$ the first component has
+$|p_1|\le\sqrt{s+\tau}\le\sqrt{2s}$. At fixed $p_1$ the radial
+density in $s$ for $p'$ is bounded since $|p'|^2\ge3/4$ and
+the frequencies are bounded. Thus the integral of $1/s$ costs
+at most $C_{d,C_*}\int_0^{C_{d,C_*}}s^{-1/2}\,ds$, independently
+of $\tau$. This proves the asserted outer cost by the singular
+value inequality for a sum.
+
+On the inner block $|p'|^2<1-\tau$ take the same axial cut as
+in Lemma~\ref{ts:soft} and $B=B_0-\lambda A/2$. Write $U_0(x)$
+for the transverse compression of $U(x,\cdot)$ to that block.
+The comparison by $B^2$ again applies with the extra potential
+$4U_0(x)$. By the finite matrix argument of
+\cite[Proposition~2.3]{Phase}, the additional cost for $\pi$
+times the index is at most
+\[
+               4\int_0^R \operatorname{Tr}(B^{-1}U_0)\,dx .
+\]
+Indeed the positive part of the normalized excess of
+$B^2+4U_0$ over $B^2$ is $4B^{-1/2}U_0B^{-1/2}$.
+One may approximate $B$ by sampled steps and $U_0$ by positive
+cell averages in $L^1$ at fixed $R,\tau$. Each fixed strictly
+negative space stays negative by the one-dimensional Sobolev
+embedding and convergence of the forms there. The trace cost
+converges since $B$ is uniformly positive at fixed $\tau$.
+Only the same metric changes as before are charged.
+
+Since $B\ge B_0/2$, the additional cost is at most
+\[
+     8\left(R^{1-d}\sum_{|p'|^2<1-\tau}
+                         (1-|p'|^2)^{-1/2}\right)\int_{\mathbb T} U
+          \le C_d \int_{\mathbb T} U
+\]
+for large $R$ at fixed $\tau$, by integrability at the unit
+sphere. The soft trace saving is unchanged since the entire
+support of $P$ remains in this block and the free trace has
+only decreased. Combining the bounds, taking the upper limit
+after normalization in $R$, and letting $\tau\downarrow0$
+proves \eqref{cs:soft}.
+
+\paragraph{The two signs in the index comparison.}
+Use a finite frequency truncation of the torus,
+omitting $s(p)<b$. Write $D=T-1$ on this space and let
+$X=\sqrt g\,P$, $Y=\sqrt U$ restricted to these inputs. Use
+the direct sum of their finite-dimensional ranges and set
+\[
+ Z=\binom{\sqrt{\lambda}X}{Y},\qquad
+ J=\operatorname{diag}(-I,I),\qquad
+ J'=\operatorname{diag}(-2I,I/2).
+\]
+For either $D_*=D-\delta m$ or $D_*=D$ and the corresponding
+$J_*=J$ or $J_*=J'$, taking the two Schur complements gives
+\[
+ n_-(D_*-Z^*J_*^{-1}Z)
+   =n_-(D)+n_-(J_*-ZD_*^{-1}Z^*)-n_-(J).
+\]
+Here $D_*$ has the signs of $D$, and $J_*$ the inertia of $J$.
+The left sides are the desired index on the truncation and
+that of the compression in \eqref{cs:soft}, respectively.
+Since $J-J'\ge I/2$, it suffices to bound the number of
+eigenvalues above $1/2$ of
+\[
+  0\le Z\big((D-\delta m)^{-1}-D^{-1}\big)Z^*
+                      \le 2\delta Z\,\frac{m(s)}{s^2}\, Z^* .
+\]
+Indeed, off those excess directions the first output form
+dominates the second. On input frequencies above a large fixed
+radius depending on $C_*$ the contribution to the last matrix
+has norm at most $1/4$, by $\|Z\|^2\le\lambda+C_*$ and $m(s)\le s$.
+The remaining positive part has trace at most
+\[
+ C_d\delta\lambda z R^d+
+                C_{d,C_*}\delta\int_{\mathbb T} U .
+\]
+Indeed each unit exponential column of $X$ has squared norm
+$zP(p')^2$, by the mean of $g$. The normalized sum
+\[
+       R^{-d}\sum_{\substack{s(p)\ge b\\|p'|<1/2}}
+                      m(s(p))/s(p)^2
+\]
+is bounded by a dimensional constant, independently of the chosen
+radius. Where $b\le s<1$ use Riemann sums at fixed $b$, bounded
+radial density and $\int_b^1 m(s)s^{-2}\,ds\le C$ in both cases.
+At infinity use the one-dimensional sum with decay $1/p_1^2$
+since $|p'|<1/2$. For the second, each column of $Y$ has
+squared norm $R^{-d}\int_{\mathbb T} U$, and the normalized
+sum of $m(s)/s^2$ on this bounded frequency region is at most
+$C_{d,C_*}$ for large $R$ by the same radial integration at
+fixed $b$. Four times the trace bounds the number of excess
+directions. Use \eqref{cs:soft}, take $\delta$ sufficiently
+small depending only on dimension, and pass by form density to
+obtain the lemma.
+\end{proof}
+
+\subsection{The cost on Dirichlet trials}
+
+Use $u_p$ for coefficients in the orthonormal exponential basis
+and $f_l,H_l$ for Fourier coefficients normalized by $R^{-d}$,
+so $\sum_l(|f_l|^2+|H_l|^2)=z$. For $u\in H^1_0(\mathcal F)$
+testing the divergence equation by $u$ times a negative exponential
+gives
+\[
+                   (fu)_p=\sum_q i(p-q)\cdot H_{p-q}u_q .
+\]
+The products are justified by Cauchy--Schwarz and $u\in H^1$.
+On the other hand $(Wu)_p=\sum_q B(p,q) f_{p-q}u_q$ with
+\[
+ B(p,q)=P(p')P(q')\int_{\mathbb R}K(x)e^{-i(p_1-q_1)x}\,dx .
+\]
+In particular $|B(p,q)-B(p,p)|\le C_d |p-q|$.
+Subtract $B(p,p)(fu)_p$ and add it back using the divergence
+identity. Thus on these trials the row of $W$ at $p$ is given by
+\[
+ C_{pq}=(B(p,q)-B(p,p))f_{p-q}
+                         +i B(p,p)(p-q)\cdot H_{p-q}.
+\]
+This gains a factor $|p-q|$ in both terms.
+
+On the retained rows and columns $s(p),s(q)\ge b$, put
+\[
+ J_{pq}=\frac{\mathbf1_{\{|p|\le2\}}C_{pq}}{\sqrt{m(s(p))m(s(q))}},
+ \qquad
+ A_d(b)=
+ \begin{cases}
+ b^{-1/2}&d=2,\\
+ D_b^4&d\ge3 .
+ \end{cases}
+\]
+We claim
+\begin{equation}\label{ts:double}
+                  \|J\|_{\mathrm{HS}}^2\le C_d R^d z A_d(b).
+\end{equation}
+By Parseval it suffices to bound
+\[
+ \sup_l |l|^2 R^{-d}
+ \sum_{\substack{|p|\le2\\s(p),s(p-l)\ge b}}
+          \frac{1}{m(s(p))m(s(p-l))}
+                                  \le C_d A_d(b).
+\]
+For $|l|>8$ use $|l|^2/m(s(p-l))\le C$ and
+\[
+ R^{-d}\sum_{|p|\le C,\ s(p)\ge b}m(s(p))^{-1}
+                    \le C_d' D_b^2
+\]
+for each fixed dimensional radius $C$. This follows by Riemann
+sums at fixed $b$ and $m(s)\ge s/(2D_b)$. For $0<|l|\le8$ the
+part with one deviation above $1/2$ costs at most $C_d D_b^3$
+in the same way.
+
+For the remaining part group both deviations in dyadic ranges
+with lower endpoints $b,2b,4b,\ldots$ up to $1/2$. Denote the
+smaller and larger endpoints by $u,w$. The number of points
+divided by $R^d$ is at most $C_du(w/|l|)^\alpha$, $\alpha=1/2$
+in dimension two and $\alpha=1$ otherwise. Indeed surround
+each point by its frequency cube of side $2\pi/R$. For $R>C_d/b$
+the two upper widths increase by at most $b/4$, and the radial
+variables stay bounded below by $1/2$. Integrate the narrower
+shell radially and use the angular argument of
+Lemma~\ref{ts:angular} for the other. In dimensions at least
+three the contribution after multiplication by $|l|^2$ is
+at most $C_d D_b^2$ for each pair, and there are $O(D_b^2)$
+pairs. In dimension two the contribution is at most
+\[
+             C w^{-1/2}(u/b)^{1/8}(w/b)^{1/8}.
+\]
+For $w=2^j b$ sum first over $u\le w$, then over $j$,
+at cost $C b^{-1/2}\sum_{j\ge0}2^{-j/4}$.
+Since $D_b^3\le C b^{-1/2}$ in that case, this proves
+\eqref{ts:double}.
+
+\subsection{Proof of the cube bound}
+
+Repeat $U$ with the pieces to give $\widetilde U$ on the torus,
+zero elsewhere. On the counted space for $\mathcal F$ with this
+potential impose $u_p=0$ whenever $s(p)<b$. These are linear
+conditions on Dirichlet trials, so the retained functions still
+belong to $H^1_0(\mathcal F)$. We will impose conditions
+so that every remaining nonzero trial is strictly negative for the
+form in Lemma~\ref{cs:signed} with potential $\widetilde U$. Write $m[u]=\sum_p m(s(p))|u_p|^2$.
+
+First the contribution to $\langle Wu,u\rangle$ from output
+$|p|>2$ is bounded in absolute value by $C m[u]$. In fact
+the support of $P$ and of the Fourier transform of $K$
+forces $|p'|,|q'|<1/2$ and $|p_1-q_1|\le1/8$ for a nonzero
+entry. Thus $|q|>\sqrt2$ for these outputs, and $m\ge1$ on
+both sets of frequencies. Use $\|W\|\le1$. Fix $\lambda$
+small enough that this cost times $\lambda$ is at most
+$\delta m[u]/4$. For the other outputs, \eqref{ts:double}
+bounds the number of singular values of $J$ above
+$\delta/(4\lambda)$ by $C_d\lambda^2 R^d z A_d(b)$. By
+orthogonality of $\sqrt m\,\widehat u$ to the corresponding
+right singular vectors, we then have
+\[
+                  \lambda\langle Wu,u\rangle\le\delta m[u]/2 .
+\]
+
+Since the counted space satisfies
+$\langle (T-1-\widetilde U)u,u\rangle\le0$, the comparison form
+has value at most $-\delta m[u]/2<0$ on nonzero remaining vectors.
+Apply Lemma~\ref{cs:signed}, restore all discarded dimensions,
+divide by $R^d$ and pass to the limit to get
+\[
+ \frac{N_F(1;U)}V\le
+ L-c_d\lambda z+C_db+C_d\lambda^2 z A_d(b)
+                 +\frac{C_{d,C_*}}{V}\int_F U .
+\]
+Take $b=c'_d\lambda z$ with $c'_d$ small, then
+$\lambda=c''_d\mathcal G_d(z)/z$ with $c''_d$ sufficiently small.
+Here $z>0$, since $z=1$ for empty $F$ and $D_F>0$ for nonempty $F$. In dimension two $\lambda/\sqrt b$ is a
+constant times $\sqrt{c''_d}$. In higher dimensions
+$\lambda D_b^4\le C_d c''_d(1+|\log c''_d|)^4$ after fixing $c'_d$.
+Thus both errors preceding the potential can be absorbed in
+half the saving. This proves the cube assertion of
+Theorem~\ref{ts:stability}.
+
+\subsection{General enclosing sets by exterior filling}\label{cs:filling}
+
+Write $e=D_S/V$ in this proof. The parameter $b$ will now
+denote a spatial width. We can assume $e$ sufficiently small since
+free heat domination gives $N_F(1;U)\le C_{d,C_*} V$.
+The gain function is increasing, convex, bounded by $C_d z$
+on $[0,1]$, and satisfies $\mathcal G_d(z/2)\ge c_d\mathcal G_d(z)$.
+For every $u\in\mathbb R^d$,
+\[
+ |S\triangle(S+u)|\le C(1+|u|)D_S .
+\]
+Indeed insert $v_S$ and its translate in the squared $L^2$
+difference of indicators for $|u|\le1$, then telescope in $L^1$.
+
+\paragraph{Selection of cubes.}
+For any $b\ge1$ we can find finitely many cubes $C_i$ in a
+single dyadic grid with disjoint interiors and sides at least
+$b$ such that
+\begin{equation}\label{ts:cover}
+ \sum_i |C_i|\le C_d V,\qquad
+ \sum_i |\partial C_i|_{d-1}\le C_d D_S,\qquad
+ \left|S\setminus\bigcup_i C_i\right|\le C_d b D_S .
+\end{equation}
+Indeed discard points $x\in S$ where the cube of side $b$
+centered at $x$ has occupied fraction less than $1/4$.
+The discarded volume is at most $C_d bD_S$ by averaging the
+translation bound over displacements in the centered cube of
+side $b$ about zero. For each retained $x$ there is a centered
+cube of side $r\ge b$ with occupied fraction exactly $1/4$,
+by continuity in the side length. These sides are bounded by
+$(4V)^{1/d}$. Select disjoint cubes greedily, at each step
+choosing one of side at least half the supremum still available
+and removing all those meeting it. This ends after finitely
+many steps since $\sum r^d\le4V$ for disjoint cubes. Their
+fivefold dilates cover all retained points.
+
+Put $w=2v_S-v_S^2$, using zero extension. Then
+$\|w-\mathbf1_S\|_1\le D_S$ and
+$\|\nabla w\|_1\le D_S$ by $2|1-v_S||\nabla v_S|
+\le |1-v_S|^2+|\nabla v_S|^2$ in $S$. On each disjoint
+cube $Q$ of side $r$ above, comparison with the mean $w_Q$
+and the $L^1$ Poincar\'e inequality give
+\[
+ \frac14 r^d\le\int_Q|\mathbf1_S-w_Q|
+       \le \int_Q|\mathbf1_S-w|+C_d r\int_Q|\nabla w|.
+\]
+Divide by $r\ge1$ and sum to obtain $\sum r^{d-1}\le C_d D_S$.
+Finally cover each fivefold dilate by at most $C_d$ closed
+cubes of a common dyadic grid with sides in $[r,2r)$.
+Taking only the maximal grid cubes gives disjoint interiors,
+preserves the coverage and retains both upper bounds up to
+dimensional factors. This proves \eqref{ts:cover}.
+
+Let $Q_i$ be the open cubes obtained by enlarging $C_i$ by $b$
+on each face. Their overlap is bounded by a dimensional constant,
+since each original cube meeting a given point after enlargement
+contains a cube of side $b$ within distance $C_d b$ of that point.
+By the area bound in \eqref{ts:cover},
+\begin{equation}\label{cs:dup}
+ \sum_i |Q_i|\le C_d V,\qquad
+ \sum_i |Q_i\setminus C_i|\le C_d b D_S.
+\end{equation}
+
+\paragraph{Localization.}
+From here take $b=1$. Smooth $\mathbf1_S$ with a smooth probability density supported
+in the ball of radius $b$, by dilating a fixed bump. The result
+$g$ satisfies
+\[
+ 0\le g\le1,\qquad |\nabla g|\le C_d/b,\qquad
+ \|g-\mathbf1_S\|_1\le C_d b D_S .
+\]
+Use a Lipschitz partition in squares with one member supported
+strictly inside each $Q_i$ and one exterior member supported off
+the closed $C_i$. For example use cutoffs equal to one within
+distance $b/4$ of each $C_i$ and zero beyond $b/2$, adjoin one
+minus their maximum, and normalize by the Euclidean norm.
+Further split each interior member by a sine and cosine in $g$
+whose squares sum to one, the sine supported where $g>1/3$
+and the cosine where $g<2/3$. Use fixed smooth transitions.
+The sum $A$ of squared gradients is bounded by $C_d/b^2$ by the
+overlap bound.
+
+It is supported up to a null set on the union of the collars
+$Q_i\setminus C_i$ and the transition set
+$1/3\le g\le 2/3$. Indeed inside any original cube away from
+all collars the normalized partition before splitting in $g$
+is constant. The transition set has volume at most $C_d b D_S$
+by the estimate for $g$. In particular
+\[
+                   \int A\le C_d D_S.
+\]
+Multiply the counted space of $F$ by this partition.
+The map preserves squared norm, and the sum of the localized
+energies with potential $-(U+A)$ equals the original
+energy with potential $-U$ by the product rule. Membership in each Dirichlet
+space follows by compact approximation. The exterior member
+and all cosine members occupy portions of $F$ of total measure
+at most $C_d b D_S$ by selection, bounded overlap and the
+$L^1$ estimate on $g$. Their combined counts are at most
+$C_{d,C_*}D_S$ by free heat domination at energy
+$1+C_*+\|A\|_\infty$.
+Thus min--max gives
+\begin{equation}\label{cs:keep}
+  N_F(1;U)\le\sum_i N_{F_i}(1;U+A)+C_{d,C_*}D_S,\qquad
+  F_i=F\cap Q_i\cap\{g>1/3\}.
+\end{equation}
+
+\paragraph{Filling each cube.}
+Set $G_i=Q_i\cap\{g<1/3\}$, $O_i=F_i\cup G_i$. We call $G_i$ the filler. The sets $F_i,G_i$ are disjoint
+open pieces within each cube. We claim
+\begin{equation}\label{cs:fill}
+ \sum_i\big||Q_i\setminus S|-|G_i|\big|
+                 +\sum_i D_{G_i}\le C_d D_S .
+\end{equation}
+The volume comparison follows from the $L^1$ estimate for $g$.
+For $D_{G_i}$ test with a cutoff in the cube vanishing near
+its boundary and equal to one at distance at least one,
+times a smooth function of $g$ equal to one for $g\le1/8$
+and zero for $g\ge1/4$. Both gradients are bounded. The unit
+boundary layers cost at most $C_d D_S$ by the area bound,
+and the transition region $1/8\le g\le1/3$ costs $C_d b D_S$
+by bounded overlap and the same $L^1$ estimate. This proves
+\eqref{cs:fill}. By \cite[Theorem~8.1]{Means} and the variational
+definition of $D$ at comparable times,
+\[
+          N_{G_i}(1)\ge L |G_i|-C_d D_{G_i}.
+\]
+
+Let $z_i=(|Q_i|-\int v_{O_i})/|Q_i|$. Since
+$v_{O_i}=v_{F_i}+v_{G_i}$, $v_{G_i}\le\mathbf1_{G_i}$ and
+$v_{F_i}\le v_F$ on the original piece, we obtain
+\[
+ \sum_i |Q_i| z_i
+  \ge\sum_i |S\cap Q_i|-\int v_F-C_d D_S
+  \ge (z-C'_d e)V .
+\]
+For the first inequality we used \eqref{cs:fill} and
+\[
+ \sum_i\int_{F_i}v_F\le\int v_F+\sum_i|Q_i\setminus C_i|\le\int v_F+C_dD_S .
+\]
+This holds since the $C_i$ have disjoint interiors and $0\le v_F\le1$. Its middle sum accounts for the overlap of the
+collars and is bounded by \eqref{cs:dup}. The second inequality uses \eqref{ts:cover} and $V-\int v_F=zV$. For the weak
+comparison test the two equations with $(v_{F_i}-v_F)_+$,
+admissible on $F_i$ by approximating $v_{F_i}$ by compact tests
+and using $v_F\ge0$. Apply the cube estimate to $O_i$ in $Q_i$,
+with attractive potential $U+A$ on $F_i$ and zero on $G_i$.
+Subtract the unperturbed count on $G_i$ by the direct sum.
+The total potential error is at most
+$C_{d,C_*}(D_S+\int_F U)$ by bounded overlap and the integral
+bound for $A$.
+The other errors are also at most $C_d D_S$ by
+\eqref{cs:dup}--\eqref{cs:fill}. Since
+\[
+ \sum_i(|Q_i|-|G_i|)\le\sum_i|S\cap Q_i|+C_dD_S\le V+\sum_i|Q_i\setminus C_i|+C_dD_S\le V+C'_dD_S,
+\]
+we obtain
+\[
+       N_F(1;U)\le LV-c_d\sum_i |Q_i|\mathcal G_d(z_i)
+              +C_{d,C_*}\left(D_S+\int_F U\right).
+\]
+By \eqref{ts:cover}, for sufficiently small $e$ the sum of cube volumes lies between $V/2$ and $C_d V$.
+If $z\ge2C'_d e$, Jensen's inequality and the comparison
+under halving give a saving at least $c'_d V\mathcal G_d(z)$.
+Otherwise that term is absorbed in the error. This proves
+\eqref{ts:power}.
+
+For the equivalence take $U=0$ and $D_S=o(V)$. The upper
+bound gives necessity, while
+\cite[Theorem~8.1]{Means} gives the lower count when $z\to0$,
+by the variational comparison of losses at fixed positive times.
+
+\section{A bound in terms of mean chord length}\label{cs:section}
+
+Let $F$ be a finite disjoint union of bounded open sets in
+$\mathbb R^d$, $d\ge2$. Choose a unit vector on each piece,
+allowing different choices. At $x$ in that piece let $b(x)$
+be the length of the interval component containing $x$ along
+the chosen direction. Define
+\[
+       B(F)=\int_F b(x)\,dx,\qquad
+       H_d(t)=\begin{cases}
+          \sqrt t&d=2,\\
+          t\log^2(e/t)&d\ge3 .
+       \end{cases}
+\]
+Equivalently, integrate the sum of the squared interval lengths
+over the perpendicular hyperplane for each piece and add.
+Restricting the pieces to smaller open sets with directions
+unchanged can only decrease $B$. Write $L=L_{0,d}$.
+
+\begin{theorem}\label{cs:chord}
+For bounded open $S\supset F$, $0<t<1/32$ and $a=1-t$,
+\begin{equation}\label{cs:nested}
+ N_F(1)\le N_S(a)+t^{-1}X_S(a)+C_d t H_d(t)B(F),
+ \qquad X_S(a)=L_{1,d}|S|a^{1+d/2}-R_1(S,a).
+\end{equation}
+Let $U$, $m_R$ and $\rho$ be as in the packing statement of Theorem~\ref{ts:torsion}. Then for any direction on $U$ and $k>0$,
+\begin{equation}\label{cs:full}
+ \rho\,\frac{N_U(k^2)}{L k^d |U|}\le 1-c_d G_d(kB(U)/|U|),
+ \qquad
+ G_d(M)=\begin{cases}
+ (1+M)^{-2}&d=2,\\
+ (1+M)^{-1}\log^{-2}(e+M)&d\ge3 .
+ \end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+On each interval use the vector field $h$ in its chosen
+direction, with coefficient the signed displacement from its
+midpoint. The two endpoint distances are measurable by testing
+inclusion of compact segments in the open set. Extend $h$ by
+zero, and let $f=\operatorname{div}h$ in distributions. Thus $f$
+is Lebesgue measure on $F$ minus a positive measure of mass $|F|$
+supported on $F^c$. Indeed, integration along a line puts mass
+half the interval length at each endpoint in the subtracted
+measure. Integrate over parallel lines and sum over pieces.
+An endpoint of one piece cannot belong to another open piece.
+The same description holds if we keep only intervals in a
+measurable range of lengths, restricting the interior measure
+as well.
+
+For the unitary Fourier transform we claim
+\begin{equation}\label{cs:ball}
+             \int_{|\xi|\le s}|\widehat f(\xi)|^2\,d\xi
+                                \le C_d s B(F)\qquad(s>0).
+\end{equation}
+Let $K_s$ be the probability Gaussian of covariance $s^{-2}I$.
+Split $h$ into $h_j$ according to $2^{j-1}<b(x)\le2^j$,
+$j\in\mathbb Z$, with volume $V_j$ in that range. Then
+$g_j=K_s*\operatorname{div} h_j$ satisfies
+\[
+      \|g_j\|_1\le2 V_j,\qquad
+      \|g_j\|_\infty\le\|\nabla K_s\|_1\|h_j\|_\infty
+                                     \le C_d s 2^j .
+\]
+Pair the longer class in $L^1$ with the shorter in $L^\infty$.
+This gives
+\[
+ \Big\|\sum_j g_j\Big\|_2^2\le
+ 2\sum_j\|g_j\|_1\sum_{i\le j}\|g_i\|_\infty
+       \le C_d s\sum_j 2^j V_j\le C'_d s B(F).
+\]
+Applying the bound to tails justifies convergence. Plancherel
+gives \eqref{cs:ball}, since the Gaussian multiplier is at
+least $e^{-1/2}$ on the ball.
+
+For $u\in H^1_0(F)$ we have
+\[
+  \widehat u(p)=(2\pi)^{-d/2}\int \widehat f(p-q)\widehat u(q)\,dq .
+\]
+Test the divergence on $u(x)e^{-ip\cdot x}$, first for smooth
+compact trials and then by continuity using $h\in L^2$ and
+bounded support. Put
+\[
+ E_t=\{1-5t\le |p|^2\le1+8t\},\qquad
+ M_t(q)=1+\big||q|^2-1\big|/t .
+\]
+By Lemma~\ref{ts:band}, after at most $N_S(a)+t^{-1}X_S(a)$
+conditions on the counted space, at least half the squared
+Fourier norm lies in $E_t$ and the squared norm with weight
+$M_t$ is at most five times the total squared norm.
+The kernel above with output restricted to $E_t$ and input
+divided by $\sqrt{M_t}$ is thus bounded below by $1/\sqrt{10}$
+on the corresponding weighted transforms. By its squared
+Hilbert--Schmidt norm, the dimension left is at most
+\begin{equation}\label{cs:kernel}
+ C_d\int |\widehat f(\xi)|^2 J_t(\xi)\,d\xi,\qquad
+ J_t(\xi)=\int_{E_t} M_t(p-\xi)^{-1}\,dp .
+\end{equation}
+Use Lemma~\ref{ts:angular} with $s=|\xi|$.
+Apply \eqref{cs:ball} for $s\le t$, at cost $C_d t^2 B(F)$.
+Each dyadic annulus of scale $t<s\le4$ costs at most
+$C t^{3/2}\sqrt{s}\,B(F)$ in dimension two and
+$C_d t^2\log(e/t)B(F)$ otherwise. Above four each annulus
+costs $C_d t^2 B(F)/s$. Summation proves \eqref{cs:nested}.
+
+For \eqref{cs:full}, scale by $k$, take $F$ the union of the
+packed copies, and $S$ the dilated cube. Divide by $L|S|$
+and pass to the upper density limit, using Riemann sums on
+the cube. Since $B(kU)=k^{d+1}B(U)$, the upper bound becomes
+$(1-t)^{d/2}+C_d t H_d(t)M$ with $M=kB(U)/|U|$. Choose
+$t$ a sufficiently small dimensional multiple of $G_d(M)$ so
+the last term is at most $t/2$.
+\end{proof}
+
+\section{A direct estimate in a product}\label{cs:productsection}
+
+Use $S=B_0\times(0,R)^r$, where $B_0$ is bounded, open and
+nonempty in dimension $n=d-r\ge1$, and $r\ge2$. Write $(x,y)$
+for the base and cube coordinates. For an open $F\subset S$ put
+\[
+ \mathcal T_y(F)=\sup_{0\ne u\in C_c^\infty(F)}
+       \frac{|\int_F u|^2}{\int_F|\nabla_y u|^2},
+ \qquad
+ g_r(M)=\begin{cases}
+   (1+M)^{-2}&r=2,\\
+   (1+M)^{-1}\log^{-1}(e+M)&r\ge3 .
+ \end{cases}
+\]
+Let $G_r$ be the function $G_d$ of Theorem~\ref{cs:chord} with $r$ in place of $d$.
+The supremum is finite by Poincar\'e along one cube coordinate.
+It dominates ordinary torsion, and it is additive on finite
+disjoint open unions by the direct sum formula for the squared
+norm of the integral functional.
+
+\begin{theorem}\label{cs:product}
+Let $F\subset S=B_0\times(0,R)^r$ be open and nonempty. For \eqref{cs:pchord} let $F$ be a finite disjoint union of open pieces, each
+with a chosen direction in the $y$ space, and define $B(F)$ as in Section~\ref{cs:section}. For every $k>0$,
+\begin{align}
+ \frac{N_F(k^2)}{L_{0,d} k^d |S|}
+       &\le 1-c_d g_r(k^2\mathcal T_y(F)/|S|),\label{cs:ptorsion}\\
+ \frac{N_F(k^2)}{L_{0,d} k^d |S|}
+       &\le 1-c_d G_r(kB(F)/|S|).\label{cs:pchord}
+\end{align}
+Both bounds hold at every finite side length $R>0$.
+\end{theorem}
+
+\begin{proof}
+Dilation reduces to $k=1$, since $\mathcal T_y(kF)=
+k^{d+2}\mathcal T_y(F)$. Use the flat torus of side $R$ with
+arbitrary phase parameter $\theta$ and frequencies
+$p\in\theta+(2\pi/R)\mathbb Z^r$. Write $\phi_i$ for a real
+orthonormal Dirichlet eigenbasis of $B_0$, with energies
+$\lambda_i$. The product basis is
+$R^{-r/2}\phi_i(x)e^{ip\cdot y}$. Extension of the trials in
+$H^1_0(F)$ by zero into the product form domain preserves norms
+and energies for every phase, by compact approximation.
+
+\paragraph{Low modes and small radii.}
+For Haar probability in $\theta$ the mean product count at
+energy $a$ equals
+\[
+              R^r L_{0,r} R_{r/2}(B_0,a)
+              \le L_{0,d}|S|a^{d/2}
+\]
+by unfolding and Berezin's inequality \cite{Berezin}. For $0<t<1/32$ remove
+the product modes through $a=1-t$ by orthogonality. We will use
+output rows in the shells
+\[
+       E_{t,i}=\{p:1-5t\le|p|^2+\lambda_i\le1+8t\}.
+\]
+In case $r=2$ we also remove the rows of these shells for
+$\lambda_i\ge1-\epsilon$, for a sufficiently small fixed
+$\epsilon=\epsilon(d)>0$ and $t<\epsilon/16$.
+
+Here is the cost of the extra removal. Set $L=L_{0,d}$ and
+$X=L_{1,n}|B_0|-R_1(B_0,1)$. If $X\ge\epsilon^2|B_0|$, the
+mean product count at one already gives a fixed relative gain
+$L_{0,2}\epsilon^2/L$, proving both assertions. Otherwise, with
+$D(b)=R_1(B_0,b)$,
+\[
+ \epsilon\#\{i:|\lambda_i-1|\le\epsilon\}
+ \le D(1+2\epsilon)+D(1-2\epsilon)-2D(1)
+ \le C_d\epsilon^2 |B_0|.
+\]
+The first inequality holds for each summand by the triangular
+second difference, and the second follows by Berezin at the
+outer points and Taylor's theorem. Each planar shell has area
+at most $13\pi t$. The additional mean cost is at most
+$C_d\epsilon t |S|$. Thus for $r\ge2$ the total mean cost is
+at most $L |S|(1-3t/4)$ after fixing $\epsilon$ small enough.
+
+On the remaining counted space, the energy is at most
+the squared norm and all input energies exceed $1-t$.
+Consequently at least half the squared norm lies in the
+retained output rows, and the squared norm with weights
+\[
+            M_{t,j}(q)=1+\big||q|^2+\lambda_j-1\big|/t
+\]
+is at most three times the original squared norm.
+
+\paragraph{Fields in the cube variables.}
+For \eqref{cs:ptorsion} take a field $h\in L^2(F;\mathbb R^r)$
+of squared norm $\mathcal T_y(F)$ with $\operatorname{div}_y h=1$
+in $F$. Such a field represents the functional
+$\nabla_y u\mapsto-\int_F u$ on the closure of gradients of
+real compact smooth tests. For \eqref{cs:pchord} take the
+interval field in the previous section. In either case extend
+by zero. Let $h_l(x)$ be the Fourier coefficient in $y$ at
+$l\in(2\pi/R)\mathbb Z^r$, normalized by $R^{-r}$, and put
+$f_l(x)=i l\cdot h_l(x)$, using $i$ here for the imaginary unit.
+Then respectively
+\begin{align}
+ R^r\sum_{l\ne0}|l|^{-2}\int_{B_0}|f_l|^2
+          &\le\mathcal T_y(F),\label{cs:tfourier}\\
+ R^r\sum_{|l|\le s}\int_{B_0}|f_l|^2
+          &\le C_d s B(F).\label{cs:cfourier}
+\end{align}
+The first follows by Parseval. For the second, repeat
+\eqref{cs:ball} using the periodized Gaussian in the last
+$r$ coordinates and Plancherel there. Its gradient has $L^1$
+norm at most that of the Euclidean gradient. The distributional
+divergence on the torus includes the endpoint contributions
+at seams.
+
+The divergence identity on trials has matrix entries
+\[
+           A_{ij}(p-q)=\int_{B_0} f_{p-q}(x)\phi_i(x)\phi_j(x)\,dx .
+\]
+More precisely, the output coefficient of a trial is the action
+of this row on its product expansion. To see this, pair the
+divergence with the product of the trial and the conjugate
+output mode. On compact trials in $F$ the result is the
+ordinary output coefficient by the weak equation and interior
+smoothness. For a fixed output this pairing is continuous on
+the product form domain by $h\in L^2$ and boundedness of the
+output and its $y$ derivatives, by heat domination on the base.
+Evaluate on finite product sums by differentiation in $y$
+and then pass by form convergence.
+
+\paragraph{Averaging the matrix.}
+Divide the input columns by $\sqrt{M_{t,j}(q)}$ and use only
+retained output rows. The mean squared Hilbert--Schmidt norm is
+\[
+ \frac{R^r}{(2\pi)^r}\sum_l\sum_{i\in I_t}\sum_j
+      |A_{ij}(l)|^2 J_{ij}(l),\qquad
+ J_{ij}(l)=\int_{E_{t,i}}\frac{dp}{M_{t,j}(p-l)} .
+\]
+Here $I_t$ consists of the indices with $\lambda_i\le1+8t$,
+restricted to $\lambda_i<1-\epsilon$ when $r=2$. Fix $l=p-q$
+and unfold in $p$ to obtain the formula by Tonelli. By Parseval
+in $j$ and the diagonal heat bound in $i$,
+\[
+    \sum_{i\in I_t}\sum_j|A_{ij}(l)|^2
+        =\int_{B_0}|f_l|^2\sum_{i\in I_t}|\phi_i|^2
+        \le C_d\int_{B_0}|f_l|^2 .
+\]
+
+Write $s=|l|$. For $s>4$ we have $J_{ij}\le C_d t^2/s^2$
+since $|E_{t,i}|\le C_d t$ and $\lambda_j\ge0$. For
+$0<s\le4$ we claim the bound of \eqref{ts:shift} in dimension $r$
+with constant $C_d$. In dimension $r=2$
+the retained radii are bounded below by $\sqrt{\epsilon/2}$.
+Thus the same angular integration applies with a translated
+interval of component values. For $r\ge3$, the restriction
+$\big||p-l|^2+\lambda_j-1\big|\le z$, $z\ge t$, inside
+$E_{t,i}$ forces the component along $l$ into an interval of
+length at most $C z/s$ by subtraction. At fixed such component,
+the other coordinates occupy volume at most $C_d t$ by
+subtracting ball volumes in dimension $r-1\ge2$, even when
+the inner radius vanishes. Sum dyadic tolerances from $t$ to
+one, and use the weight bound $t$ beyond one. This proves
+the claim uniformly in both indices.
+
+The term $l=0$ vanishes. For the first field take the supremum
+of $s^2 J_{ij}$ and use \eqref{cs:tfourier}. For the second
+sum annuli as in \eqref{cs:kernel} using \eqref{cs:cfourier}.
+The two bounds for the mean squared norm are respectively
+\[
+ C_d t \mathcal T_y(F)
+    \begin{cases}
+       \sqrt t&r=2,\\
+       t\log(e/t)&r\ge3 ,
+    \end{cases}
+ \qquad C_d t H_r(t) B(F).
+\]
+In particular the matrices are Hilbert--Schmidt for almost
+every phase. Their squared norms bound the remaining dimension
+up to a factor six by the shell mass and input weight estimates.
+Adding the mean removal cost and taking $t$ a sufficiently small
+dimensional multiple of $g_r(\mathcal T_y(F)/|S|)$ or
+$G_r(B(F)/|S|)$, respectively, gives a saving of at least
+$t L|S|/2$. This proves both bounds.
+\end{proof}
+
+\section{Exterior modes at a lower energy}\label{ts:fillersection}
+
+Let $F\subset S$ be bounded open sets in dimension $d\ge2$,
+$V=|S|>0$ and $L=L_{0,d}$. In \eqref{ts:nested} and \eqref{cs:nested} we replace the
+enclosing count and the first-mean error together by a reduced
+Weyl term plus a multiple of the enclosing heat loss. This replaces the
+complete upper bound for $N_F(1)$. The two replaced terms alone need not satisfy such a bound. Put
+\[
+ l(t)=\log\log(100/t),\qquad
+ B_d(t)=\left(1+\frac{l(t)}{\log(2+l(t))}\right)^{1-1/d}.
+\]
+Here $B_d(t)$ is a numerical factor, distinct from the integral
+$B(F)$ of the chord length. The heat loss $D_S$ is at time
+parameter one. For the rest of the paper use the same formula for
+$B_d(t)$ up to $t=1$. This function is at least one and for fixed
+$0<c<1$ satisfies $B_d(ct)\le C_{c,d} B_d(t)$ on $(0,1]$.
+
+\begin{theorem}\label{ts:filler}
+For $0<t<1/32$,
+\begin{equation}\label{ts:fillerbound}
+ N_F(1)\le L V(1-c_dt)
+      + C_d B_d(t)D_S
+      + C_d t\min\{\Psi_d(t)\mathcal T(F),H_d(t) B(F)\}.
+\end{equation}
+Here $F$ may be written as any finite disjoint union of open pieces, with a direction chosen separately on each piece as in
+Theorem~\ref{cs:chord}.
+\end{theorem}
+
+\begin{proof}
+Set $K=\lceil C_d'(1+l(t)/\log(2+l(t)))\rceil$ with the
+constant chosen large below, and let $b=K^{1-1/d}$.
+We will use the exterior filling construction of
+Section~\ref{cs:filling} with this width. The change is to
+count the exterior modes through energy $1-(1+\gamma)t$
+instead of one, where $0<\gamma<1/4$ is a small dimensional
+constant. We give the details because an upper bound on the
+frequencies of the exterior modes will also give a lower bound
+on the mass of the original component.
+
+\paragraph{The covering estimates.}
+Take the cubes of \eqref{ts:cover}, enlarging each by $b$
+on all sides to $Q_i$. Use the same smoothed indicator $g$
+at scale $b$, the same partition in squares and the potential
+$A$ given by the sum of squared gradients. Put
+\[
+ F_i=F\cap Q_i\cap\{g>1/3\},\qquad G_i=Q_i\cap\{g<1/3\}.
+\]
+The volume, localization and cutoff estimates give
+\begin{align}
+ \sum_i |Q_i|&\le C_d V,\qquad
+ \sum_i (|Q_i|-|G_i|)=V+O_d(bD_S),\qquad
+                       \sum_i D_{G_i}\le C_d b D_S, \label{ts:vols}\\
+ N_F(1)&\le\sum_i N_{F_i}(1;A)+C_d b D_S,\qquad
+                  0\le A\le C_d/b^2,\quad \int A\le C_d D_S/b .
+                                                        \label{ts:ims}
+\end{align}
+Indeed the enlarged collars have summed volume $O_d(bD_S)$
+and $\|g-\mathbf1_S\|_1\le C_d bD_S$. The cutoff for each
+$G_i$ changes only in a unit boundary layer and where
+$1/8\le g\le 1/3$. The omitted part of $S$ has volume
+$O_d(bD_S)$. These prove \eqref{ts:vols}, and the product
+rule with the free heat estimate on the discarded pieces
+gives \eqref{ts:ims}. We may assume $bD_S\le cV$ with $c$
+sufficiently small by the free heat bound.
+
+In addition, the supports of $A\mathbf1_{F_i}$ can be covered
+by a total of at most $C_d b^{1-d} D_S$ cubes of side $b$,
+counting each $i$ separately. To see this, the $C_db$-neighborhood
+of all collars has volume at most $C_d' bD_S$ by
+\eqref{ts:cover} since every original side is at least $b$.
+For the set $1/3\le g\le2/3$, its $c_db$-neighborhood lies in
+$1/4\le g\le3/4$ by the Lipschitz estimate on $g$, so has
+volume at most $C_d b D_S$. The neighborhood of radius $C_db$
+then has the same bound with a larger constant by packing
+disjoint balls of radius $c_db/2$ before enlarging them.
+Count grid cubes meeting these regions. A grid cube of side $b$
+meets only a bounded number of $Q_i$, by disjointness of the
+original interiors and the lower side bound.
+
+\paragraph{A single enlarged cube.}
+Write $Q=Q_i$, $U=F_i$, $G=G_i$ and $A_i=A\mathbf1_U$.
+Repeat the cube, the disjoint open pieces $U,G$ and the
+potential $A_i$ on a torus of side $R$ as in the proof of
+Theorem~\ref{ts:stability}. Use $n=R^d/|Q|$ copies.
+On the full torus take the direct sum of the repeated Dirichlet
+spaces counted by $N_U(1;A)$ and $N_G(1-(1+\gamma)t)$,
+extended by zero. For $u=f+h$ in this space with $f$ the
+component on copies of $U$, $h$ that on copies of $G$, we have
+\begin{equation}\label{ts:split}
+   \|\nabla u\|^2-\|u\|^2
+     \le\int \widetilde A_i |u|^2-(1+\gamma)t\|h\|^2 ,
+\end{equation}
+where $\widetilde A_i$ denotes the repeated potential.
+Remove by orthogonality the free periodic frequencies $p$
+with $|p|^2\le1-t$. For the remaining frequencies put
+\[
+       M(p)=|p|^2-1+(1+\gamma/4)t>0 .
+\]
+Let $m_i$ be the number of covering cubes of side $b$ for the
+support of $A_i$ above. We claim that after at most
+\begin{equation}\label{ts:taylorcost}
+        C_{d,\gamma} n\left(K^{d-1}m_i+b^2\int_Q A_i\right)
+\end{equation}
+further conditions we have
+\begin{equation}\label{ts:absorb}
+     \int\widetilde A_i|u|^2\le
+               \tfrac12\sum_p M(p)|u_p|^2 ,
+\end{equation}
+where $u_p$ are coefficients in the orthonormal exponential
+basis and $R$ is sufficiently large at fixed $t,\gamma$.
+
+To prove this consider $\sqrt{\widetilde A_i}M^{-1/2}$ on
+the retained frequencies. Above a sufficiently large fixed
+radius its norm is at most $1/8$. Below that radius and on
+each covering cube centered at $x_0$, first replace
+$e^{ip\cdot(x-x_0)}$ by $e^{i(p/|p|)\cdot(x-x_0)}$, keeping
+the phase at the center. Assign overlaps to a single cube,
+working within each repeated copy. The squared error is at
+most $C_d b^2(|p|^2-1)^2$. The corresponding squared
+Hilbert--Schmidt norm of the error operator is at most
+$C_{d,\gamma} n b^2\int_Q A_i$, since the normalized frequency
+sum of $(|p|^2-1)^2/M(p)$ on this band is bounded by a
+dimensional constant depending also on $\gamma$, by the
+radial integral at fixed $t$.
+
+Next take the Taylor polynomial of degree $K$ of the new
+exponential. Its rank on each covering cube is at most
+$C_d K^{d-1}$, since restrictions of degree $K$ polynomials
+to the sphere reduce to degree at most one in the last variable
+by the sphere equation. The uniform error is at most
+$(C_d b/K)^K$. The normalized frequency sum of $1/M(p)$
+on the bounded band is at most $C_{d,\gamma}\log(2/t)$ by
+radial integration. Our choice of $K$ makes
+$(C_d b/K)^{2K}\log(2/t)\le C_d$, since $b/K=K^{-1/d}$.
+Thus the second squared Hilbert--Schmidt error is bounded by
+$C_{d,\gamma} n\int_Q A_i$. Eliminate the finite rank part
+and the right singular directions above $1/8$ of each error
+operator on the input $\sqrt M\,\widehat u$. This proves
+\eqref{ts:absorb} with the claimed cost.
+
+\paragraph{Recovering the original component.}
+For any remaining unit vector, \eqref{ts:split}
+and \eqref{ts:absorb} give
+\[
+       \tfrac12 \sum_p M(p)|u_p|^2
+          \le (1+\gamma/4)t-(1+\gamma)t\|h\|^2 .
+\]
+Hence $\|f\|^2\ge\gamma/2$ and
+$\sum_p(1+\big||p|^2-1\big|/t)|u_p|^2\le C_\gamma$.
+Let $E=\{p:\big||p|^2-1\big|\le C_\gamma' t\}$.
+For a sufficiently large $C_\gamma'$, the norm of $\widehat u$
+outside $E$ is below $\gamma/4$. Since
+$\langle f,u\rangle=\|f\|^2$, we have
+\[
+                      \sum_{p\in E}|f_p|^2\ge\gamma^2/16 .
+\]
+
+Take the divergence field on the repeated copies of $U$
+alone, extended by zero. We can use either the torsion field
+or the field from chords, restricting the original pieces and
+their directions to $U$. For $p\in E$ the field identity
+\eqref{ts:identity} on the torus has output $f_p$ and input
+the coefficients of $u$. Indeed the $h$ component and its
+gradient vanish almost everywhere on the copies of $U$.
+Hence we can use the original torsion or chord integral, with no contribution from the filler.
+
+For clarity, for a repeated field $H$ with coefficients
+$H_l$ normalized by $R^{-d}$, the squared Hilbert--Schmidt
+norm of the weighted matrix is
+\[
+ \sum_l |l\cdot H_l|^2
+       \sum_{p\in E}\frac{1}{1+\big||p-l|^2-1\big|/t}.
+\]
+The inner sum divided by $R^d$ satisfies the estimates of
+Lemma~\ref{ts:angular}, with constants depending on $d,\gamma$,
+for large $R$ at fixed $t$. Indeed surround each frequency by
+its frequency cube, enlarging the output width by $t$ and
+changing the denominator by a bounded factor. We can assume
+$(C_\gamma'+1)t\le 1/2$ in the argument. For the torsion field
+$\sum_l |H_l|^2=\mathcal T(U)/|Q|$. For the chord field
+$\sum_{|l|\le s}|l\cdot H_l|^2\le C_d s B(U)/|Q|$ by the same
+periodized Gaussian proof as \eqref{cs:cfourier}.
+Using the supremum in the torsion estimate and summing annuli
+as in the chord estimate, the remaining dimension is at most
+\[
+ C_{d,\gamma} n t\min\{\Psi_d(t)\mathcal T(U),H_d(t)B(U)\},
+\]
+by the lower bound on the output and the upper bound on the
+weighted input. For $t$ bounded below in terms of $d,\gamma$,
+it suffices to prove the conclusion at a fixed smaller $t$
+and decrease the final saving constant, since the two error
+weights $t\Psi_d(t),tH_d(t)$ are increasing on the stated range
+and $B_d(t)\ge1$.
+
+\paragraph{Summation.}
+Restore the removed directions, divide by $n$, and let
+$R\to\infty$. The removed free frequencies cost
+$L(1-t)^{d/2}|Q|$ in the limit. By \cite[Theorem 8.1]{Means}
+and comparison of heat losses at fixed positive times,
+\[
+ N_G(1-(1+\gamma)t)\ge
+               L(1-(1+\gamma)t)^{d/2}|G|-C_d D_G .
+\]
+Subtract these filler counts and sum using \eqref{ts:vols}
+and \eqref{ts:ims}. The summed Taylor costs are bounded by
+$C_{d,\gamma} bD_S$ since $K^{d-1} b^{1-d}=b$. The summed
+torsion and chord integrals are bounded by dimensional
+multiples of those of $F$ by bounded overlap. For torsion use
+$\mathcal T(F_i)=\int_{F_i} w_{F_i}\le\int_{F_i} w_F$ by weak
+comparison, and for chords each component interval can only
+shorten. The leading terms sum to at most
+\[
+ L(1-t)^{d/2} V+C_d\gamma t V+C_d b D_S .
+\]
+Choose $\gamma$ sufficiently small depending only on dimension.
+As $(1-t)^{d/2}\le1-t$, this proves \eqref{ts:fillerbound}.
+\end{proof}
+
+\section{Extracting disjoint sets from an almost packing}\label{ap:section}
+
+By an almost packing we mean a family of sets whose overlaps have small volume compared with the sum of their volumes.
+Let $d\ge2$ and let $U_1,\ldots,U_m$ be bounded open sets in
+$\mathbb R^d$ with $V=\sum_a|U_a|>0$. Let $\Lambda$ be a discrete
+subgroup of translations, possibly $\{0\}$. Put
+\[
+ D_a=U_a\cap\bigcup_{\substack{1\le b\le m,\ h\in\Lambda\\
+                           (b,h)\ne(a,0)}}(U_b+h),\qquad
+           \alpha=V^{-1}\sum_a|D_a|\in[0,1].
+\]
+On a fundamental region of $\Lambda$ let $m(x)$ be the
+multiplicity of the cover. By unfolding, $\alpha V$ is the
+integral of $m(x)\mathbf1_{\{m(x)\ge2\}}$, hence between one
+and two times the integral of $(m(x)-1)_+$. This convention
+controls repeated overlap even when the multiplicity is unbounded
+along a sequence of configurations.
+
+\begin{theorem}\label{ap:disjoint}
+At every frequency $k>0$ there exist open sets $F_a\subset U_a$
+such that all $F_a+h$, $1\le a\le m$, $h\in\Lambda$, are pairwise
+disjoint and simultaneously for $0<\zeta<1/2$,
+\[
+ \sum_a N_{F_a}((1+\zeta)^2k^2)
+ \ge\sum_a N_{U_a}(k^2)-C_d\zeta^{-1}\alpha^{1/d} V k^d.
+\]
+All counts are closed, and empty sets contribute zero.
+The constant is independent of the sets, their number, and the
+translation group.
+\end{theorem}
+
+\subsection{A pointwise estimate for two spectral projections}
+
+For a bounded open set $A$ let $v=(v_j)_j$ consist of real
+orthonormal Dirichlet eigenfunctions spanning the spectral
+subspace through one. Write $r_A=|v|$ for the Euclidean norm,
+using zero extensions. By free heat domination
+$r_A\le\sqrt e(4\pi)^{-d/4}$, including at every interior
+point by continuity.
+
+\begin{lemma}\label{ap:overlap}
+For two such sets $A,B$ and every $x$, with $B_1(x)$ the open unit ball about $x$,
+\[
+              r_A(x) r_B(x)\le C_d|A\cap B\cap B_1(x)|^{2/d}.
+\]
+\end{lemma}
+\begin{proof}
+For standard Gaussian probability let $g(m)$ be the lowest
+Dirichlet eigenvalue of $-\Delta+x\cdot\nabla$ on a half-space
+of probability $m$. We use Gaussian Faber--Krahn and local
+Lipschitz continuity of this profile \cite[(2.6) and
+Proposition~2.4]{CCLP}, and the complementary half-space
+inequality of Beckner, Kenig and Pipher
+\cite[Theorem~3.3]{BeckJerison}. They give
+\[
+          g(m)+g(n)\ge2-C(m+n-1)_+,\qquad 0<m,n<1 .
+\]
+For $m+n\le1$ this follows by monotonicity and the complementary
+case. As $m\downarrow0$ the profile diverges. Indeed by slicing
+and testing with functions of the normal coordinate alone the
+eigenvalue reduces to the one-dimensional one. Conjugation by
+the square root of the Gaussian density gives potential
+$x^2/4-1/2$ on the left half-line ending at the Gaussian quantile.
+Thus if either mass is below some fixed $b>0$ the sum already
+exceeds two. If $m+n-1\ge b/2$ increase $C$. Otherwise, when
+both masses are at least $b$ and their sum is above one but
+below $1+b/2$, compare $g(n)$ and $g(1-m)$ by the Lipschitz
+bound on $[b/2,1-b/2]$.
+
+Take $x\in A\cap B$. Let $p_s$ be the Gaussian density with
+center $x$ and covariance $2s I$. Put
+\[
+ f_s(y)=(e^{s\lambda_j}v_j(y))_j,\qquad
+ H_A(s)=\int p_s|f_s|^2,\qquad m_A(s)=\int_A p_s .
+\]
+For $0<s\le1$, $H_A(s)\le C_d$ and $H_A(0+)=r_A(x)^2$.
+Differentiating and using $\partial_s p_s=\Delta p_s$ gives
+\[
+ H_A'(s)=2\int p_s|\nabla f_s|^2,\qquad
+           s H_A'(s)\ge g(m_A(s))H_A(s).
+\]
+In fact test each equation with $p_s$ times the corresponding
+component. Integration by parts against $|f_s|^2$ cancels the
+terms with $\lambda_j$, leaving the first formula. The inequality
+is Gaussian Faber--Krahn at scale $\sqrt{2s}$ on each component,
+admissible by compact approximation in the Dirichlet space.
+
+Suppose both densities at $x$ are positive. Let
+$a=|A\cap B\cap B_1(x)|>0$, and assume $a<1$, since otherwise
+the result is immediate. The sum $m_A(s)+m_B(s)$ is at most
+$1+\int_{A\cap B}p_s$. Thus
+\[
+ s(\log(H_AH_B))'\ge2-C_d a s^{-d/2}-C_d e^{-c_d/s}.
+\]
+Integrate with respect to $ds/s$ from $a^{2/d}$ to one. The
+two errors have bounded integrals independent of $a$, so
+$H_A(a^{2/d})H_B(a^{2/d})\le C_d a^{4/d}$. Monotonicity and
+a square root give the assertion.
+\end{proof}
+
+\subsection{A spatially varying truncation}
+\begin{proof}[Proof of Theorem~\ref{ap:disjoint}]
+Scale to $k=1$, dilating the translation group as well.
+The case $\alpha=0$ follows from openness, so assume $\alpha>0$.
+Use smooth nonnegative functions $\psi_i$ on the full space summing to one, on a unit grid, with supports in fixed enlarged cubes $Q_i$, uniformly bounded first and second derivatives and uniformly bounded overlap. Let $Q_i^*$ have the same center enlarged by two on each face. Set
+\[
+     W_a=C_*\sum_i\psi_i |D_a\cap Q_i^*|^{1/d},\qquad
+     F_a=\{x\in U_a:r_{U_a}(x)>W_a(x)\}.
+\]
+At any common point $x\in U_a\cap(U_b+h)$ for $(b,h)\ne(a,0)$, the product $W_a(x)W_b(x-h)$ dominates $C_*^2|U_a\cap (U_b+h)\cap B_1(x)|^{2/d}$. This follows for every pair of grid terms present at those two points. Choosing $C_*$ sufficiently large in Lemma~\ref{ap:overlap} gives disjointness of all new translates.
+
+Use the spectral vectors $v_a$ for $U_a$ from Lemma~\ref{ap:overlap} and set $r_{U_a}=|v_a|$. For the next calculation suppress $a$ and put $r=|v|$, $w=\operatorname{proj}_{\overline B(0,W)}v$, $z=v-w$. The map $(v,W)\mapsto w$ is Lipschitz on $W\ge0$ by nonexpansiveness and the bound one for changes in radius. Thus $w,z$ belong to the original vector Dirichlet space, by weak approximation with compactly supported inputs for $v$ and fixed $W$ (which is smooth, compactly supported and zero off finitely many cubes). In fact each component of $z$ belongs to $H^1_0(F_a)$. It is continuous on $U_a$ and vanishes on $U_a\setminus F_a$. For a real component $z_j$ approximate its positive part by nonnegative compact tests $p_i$ on $U_a$. Then $\min((z_j)_+,p_i)\to(z_j)_+$ in $H^1$ by continuity of lattice operations. For fixed $i$ the positive truncations of this minimum above levels tending to zero have compact support in $F_a$, so are admissible by mollification. Apply the same to the negative part.
+
+On $r>W$, writing $v=r n$ with $|n|=1$, we have
+\[
+ |\nabla w|^2-\nabla w:\nabla v
+     =-\nabla W\cdot\nabla(r-W)+(W^2-rW)|\nabla n|^2 .
+\]
+On $r\le W$ the left side is zero almost everywhere. Using the positive part, integrating by parts, testing the eigenvalue equations with $w_j$ and using $\lambda_j\le1$ gives
+\[
+ \int(|w|^2+|\nabla w|^2)\le
+         2\int r W+\int (r-W)_+ \Delta W
+ \le C_d\sum_i |D_a\cap Q_i^*|^{1/d}|U_a\cap Q_i|.
+\]
+The last step uses the uniform density bound. Sum over the copies. By Hölder, bounded overlaps, and the uniform volume bound on a single cube the result is at most $C_d(\alpha V)^{1/d}V^{1-1/d}$. Thus
+\[
+        \sum_{a,j}\|v_{a,j}-z_{a,j}\|_{H^1}^2
+                 \le C_d\alpha^{1/d} V .                               
+\]
+
+All supports and norms here use zero extensions, keeping the $a$ copies in a Hilbert direct sum.
+
+By the Hilbert--Schmidt bound just proved we can discard at most $C_d\zeta^{-1}\alpha^{1/d} V$ singular directions of the error map from mode coefficients to that direct sum of $H^1$ spaces. On the remaining unit vectors $v$ in the original spectral space, the error $e=v-z$ has $H^1$ norm at most $\sqrt\zeta/4$. Write $A$ for the original direct sum Dirichlet Laplacian, $Q(v)=\|\nabla v\|^2-\|v\|^2$. Then $\|(1-A)v\|^2\le -Q(v)$ by the spectral cutoff, and
+\[
+ Q(z)=Q(v)+2\operatorname{Re}\langle(1-A)v,e\rangle+Q(e)
+                \le\|\nabla e\|^2\le\zeta/16 .
+\]
+The pairing is valid since $e$ lies in the original form space. Thus $\|z\|\ge1/2$ and the frequency of the replacement is below $1+\zeta$. The min--max principle proves the theorem. The same sets $F_a$ serve for every $\zeta$.
+\end{proof}
+
+\subsection{A count comparison inside a container}
+
+\begin{corollary}\label{ap:container}
+Let $\Lambda=\{0\}$ and suppose $S$ is a bounded open set
+containing all $U_a$. For $k>0$, put $N=\sum_a N_{U_a}(k^2)$,
+$T=\sum_a\mathcal T(U_a)$ and $q=(1+\zeta)k$, where
+$0<\zeta<1/2$. For $0<t<1/32$ and $a_0=1-t$,
+\begin{align*}
+ N\le{}& N_S(a_0 q^2)+
+ \frac{L_{1,d}|S|(a_0 q^2)^{1+d/2}-R_1(S,a_0 q^2)}{t q^2}\\
+ &+C_d t\Psi_d(t)q^{d+2}T+C_d\zeta^{-1}\alpha^{1/d}Vk^d .
+\end{align*}
+Here $\mathcal T$ is torsional rigidity, $\Psi_d$ the function
+of Theorem~\ref{ts:torsion} and $R_1(S,\cdot)$ the first
+Dirichlet Riesz mean.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{ap:disjoint}. The Dirichlet forms on the
+disjoint open pieces $F_a$ add, as do their torsional rigidities.
+By the variational formula for torsion, the torsional rigidity
+of the union is at most $T$. Apply Theorem~\ref{ts:torsion}
+to the union inside $S$ at frequency $q$.
+\end{proof}
+
+\section{High frequencies for moving boxes}\label{ap:boxes}
+
+\begin{proposition}\label{ap:large}
+Fix $d=m+1\ge3$ and $v>0$. Suppose that $F$ is a bounded
+nonempty open set, that almost every horizontal section is convex
+or empty, and that each of these sections is contained in a translate of a fixed orthogonal box
+with sides $b_1\le\cdots\le b_m$. The translation may depend on the height. Let $a$ be the measure of the
+projection of $F$ onto the vertical axis. Assume $|F|\ge v a\prod_j b_j$.
+Then for $kb_1\ge K_{d,v}$,
+\[
+ L_{0,d}|F|k^d-N_F(k^2)\ge c_{d,v}|F|k^d/(k b_1).
+\]
+\end{proposition}
+\begin{proof}
+Scale to $k=1$. We use the phase comparison of
+\cite[Sections~2 and~A2]{Phase}. For a
+section $S$ let $T$ be the compression of the multiplier
+$(1-|p|^2)_+^{1/2}$ to $S$, and $d_T(s)$ the positive index
+of $1+\Delta^D_S-T^2-sT$ in forms. For any comparison $B$
+of that section the speed is $a(B)=\operatorname{Tr} B+
+\int_0^\infty d_B(s)\,ds$. For a finite-dimensional space of
+strictly negative compact smooth trials at energy one, $\pi$
+times its dimension is bounded by the integral of the speeds
+on the chosen intervals plus costs for changing the comparisons.
+See \cite[(A2.2) and the boundary packet construction in Section~A2]{Phase}.
+We use the comparisons formed there by subtracting $\epsilon$
+times a sum of rank-one operators indexed by separated centers. Each of them is $u\mapsto\langle u,\varphi\rangle\varphi$ for the restriction $\varphi$ to the
+section of a translate of one fixed smooth function, called a packet.
+Each insertion or deletion of one center at a cut costs at most $\epsilon$,
+and changing the section while keeping the list has zero cost.
+The fixed number $p_*>0$ is the unit-ball mass of a packet in
+that construction.
+
+Suppose $b=b_1\to\infty$ with no upper bound on the other lengths, and write
+\[
+                   H=\prod_{j=2}^m b_j,\qquad |F|\ge v a b H.
+\]
+We show the deficit is at least $c_{d,v} a H$, which suffices since $|F|\le a b H$. Here and below all little-oh errors for individual sections are uniform in the enclosing side lengths and placement. We adapt the proof of \cite[Theorem~A10.1]{Phase}.
+
+For any nonempty convex section $S$ in the translated box we have $P(S)\le C_m H$ by surface area monotonicity, and the unit boundary tube has volume at most $C_m H$ by the same estimate on the enlarged box and coarea. Also
+\begin{equation}
+                 \int_0^\infty d_T(s)\,ds=o(H),\label{ap:cost}
+\end{equation}
+in the notation of \cite[(A2.1)]{Phase}. Indeed in the proof of \cite[Lemma~A10.2]{Phase}, for every ordered pair of normal caps, the number of unit cubes in the complementary $(m-2)$-plane meeting the projection of the fixed-width tube is at most $C_{m,R}\prod_{j=3}^m b_j$ where $R$ is the fixed tube width. Use one cube in dimension zero. In higher dimensions cover the enlarged box by $C_m\prod_{j=3}^m(b_j/b_2)$ boxes of diameter $O_m(b_2)$ for $b$ large compared to $R$ and project those. The rest of the proof of Lemma~A10.2 there gives $d_T(s)\le C_{m,s}H/b_2$ for every fixed $s>0$, and the integrable majorant comes from \cite[(A2.3)]{Phase} and the unit tube bound.
+
+Call a section large if its volume is at least $v bH/4$. Then its inradius is at least $c_{m,v}b$ by $|S|\le r(S)P(S)$. On these sections use the refined list estimate in the proof of \cite[Theorem~A8.2]{Phase}. For each fixed collar parameter $w\ge12$ it reads
+\begin{equation}
+      a(B)\le \pi L_{0,d}|S|-\epsilon p_* N/2+37\epsilon N_b+o(H) .\label{ap:list}
+\end{equation}
+Here $N$ counts centers in a list of separation $3w$, $N_b$ those whose unit ball is not inside or which lie deeper than $w$, and $\epsilon=\epsilon(m,w)>0$. Fix $\tau>0$ with $36\tau\le p_*/2$ before choosing
+$\epsilon$ in the packet construction of \cite[Section~A2]{Phase},
+using collar width $w+2$. The good list consists of the centers not counted in $N_b$, and the good-list index is $d_B(s)$ for the
+comparison $B$ formed with these centers alone. For uniformity of the good-list localization, the exception at any fixed scale and tolerance has volume at most $C_{m,w,R,\rho} P(S)/r(S)=o(H)$ by the inner parallel body argument below. Thus \cite[(A2.7)]{Phase} bounds the good-list index at $4\tau\epsilon$ by $o(H)$, and below that threshold the good-list index exceeds $d_T$
+by at most $3(N-N_b)$. Integration up to two therefore costs
+at most $12\tau\epsilon (N-N_b)+o(H)$ for that list. Inserting
+the other centers costs at most three times this integral plus
+$36\epsilon N_b$ as a bound for the total index integral, by the
+refined comparison in \cite[proof of Theorem~A8.2]{Phase}.
+The trace saving is at least $\epsilon p_*(N-N_b)$,
+giving \eqref{ap:list} since $p_*\le1$. On the smaller sections take $N_b=N$, and \eqref{ap:cost} gives \eqref{ap:list} by comparing the list with the empty one as in the same proof. For empty sections the bound holds with $N_b=N$ and zero error. Thus the integrated remainder is $o(aH)$ with no dependence on the diameter of the axial projection.
+
+\paragraph{Inner parallel bodies.}
+For a convex section $S$ with large inradius $r$, at fixed
+$R_*>10$ and $0<\rho<1$, the points in the $R_*$-tube that
+fail the local plane condition of \cite[(A2.5)]{Phase}
+occupy volume at most $C_{m,R_*,\rho}P(S)/r$. To show this,
+temporarily use $a$ for a parallel distance.
+Take $\delta=\rho/100$ and a large fixed $a=a(R_*,\rho)$, and let $C_a$ be the closed inner parallel body at depth $a$. Assume $r>2a$. For a boundary point $y$ call it good if there is $z\in C_a$ with $|z-y|\le a+\delta$. For any supporting inward normal $n$ at $y$ one has $(z-y)\cdot n\ge a$, and the component orthogonal to $n$ has length at most $\sqrt{2a\delta+\delta^2}$. Thus if $|p-y|<3R_*$ and $(p-y)\cdot n>\rho/2$ then
+\[
+    |p-z|^2\le (a+\delta)^2+9R_*^2-a\rho+6R_*\sqrt{2a\delta+\delta^2}
+                      <a^2
+\]
+for $a$ sufficiently large. Hence $p\in S$. The other side of \cite[(A2.5)]{Phase} is automatic by support.
+
+For all other boundary points put $t=\delta/4$ and take a maximal $2t$-separated family of them. Their open $t$-balls are disjoint and contained in
+\[
+                  (S+B_t)\setminus(C_a+B_{a+t}).
+\]
+Its volume is bounded by
+\[
+ (a+t)\big(P(S+B_t)-P(C_a)\big)
+  \le (a+t)P(S)\big((1+t/r)^{m-1}-(1-a/r)^{m-1}\big)
+  \le C_{m,R_*,\rho}P(S)/r .
+\]
+For the first inequality subtract $|C_a|$ from each volume. Use coarea on the inner and outer layers of $S$ for the upper bound and outer layers of $C_a$ for the lower bound. For the second inequality $C_a$ contains the homothetic copy of ratio $1-a/r$ about an incenter. Enlarge the disjoint balls to radius $R_*+2t$ to cover all tube points within $R_*$ of a bad contact. For every other tube point take a nearest contact. The ball of radius $2R_*$ about the tube point lies within $3R_*$ of that good contact. This proves the asserted exceptional volume estimate.
+
+\paragraph{Accumulating the gain.}
+Restore $a$ to denote the length of the axial projection.
+Write $V_x$ for the supremum of the full-volume difference under axial shifts of length at most one. By \cite[Theorem~B1.1]{Phase} and the sectional surface area bound it suffices to consider $V_x\le Q a H$ with $Q$ a fixed dimensional constant. Use cells in $x$ of fixed length $l$ with $p_*l/2>4$. Choose an anchor on each of finitely many cells. Keep an empty list unless the anchor $S_0$ has volume at least $v bH/2$. The eligible anchor heights have measure at least $va/2$ before averaging, since no volume exceeds $bH$. Take a maximal $3w$-separated list on the boundary of the inner parallel body at depth $w/2$ of a retained anchor. Then
+\[
+          c_{m,v}H/w^{m-1}\le N\le C_m H/w^{m-1}.
+\]
+Indeed $P(S_0)\ge 2|S_0|/b$ by projecting along the shortest axis. The inner parallel body contains a homothetic copy of ratio $1-w/(2r(S_0))\ge1/2$ for large $b$. Now use surface monotonicity and the local surface bound on the covering balls for the lower estimate, and disjoint $w$-balls in the $2w$ boundary tube of $S_0$ for the upper one.
+
+At a height with large section $S$, convex separation as in \cite[Theorem~A8.2]{Phase} gives
+$N_b\le C_m w^{-m}|S\triangle S_0|$.
+For a smaller or empty section the same bound with $C_{m,v}$ follows from $|S\triangle S_0|\ge v bH/4$, the upper bound on $N$ and $b\ge w$. These constants are independent of $w$.
+
+Use representative sections on fine cells for the supports of compact trials and the upper bound \eqref{ap:list} with the measurable estimates just given. The fine intervals may be shorter than half the distance of the trial supports to the complement, and the explicit speed upper bound on each fine interval may be averaged over its representative. Thus one only integrates volumes and differences of sections, without any measurable choices of maximal lists. The common list inside each coarse cell costs nothing at fine cuts. Its two changes cost at most $2\epsilon N$, leaving at least $\epsilon p_*N/4$ per unit length. Average the resulting explicit bound over anchors in each coarse cell and increase the finite block to the entire axis as in \cite[Theorem~B8.1]{Phase}. The double difference divided by $l$ summed over cells is at most $2\lceil l\rceil V_x$. Therefore
+\[
+ \pi (L_{0,d}|F|-N_F^<(1))
+     \ge c_{m,v}\epsilon a H/w^{m-1}
+               -C_{m,v}\epsilon w^{-m}\lceil l\rceil V_x-o(aH).
+\]
+All constants outside the remainder are independent of $w,\epsilon$. Choose $w$ sufficiently large for $Q,l,m,v$, then fix $\epsilon$, and finally take $b$ sufficiently large. This yields the claimed positive saving. The closed count follows by applying it to dilations tending down to one, which only increase all widths while preserving the occupied fraction.
+\end{proof}
+
+\section{Almost packings in products}\label{ap:products}
+
+Let $d=n+r\ge2$, $1\le r\le d$, and let $B$ be bounded nonempty
+open in $\mathbb R^n$ (a point of unit mass if $n=0$).
+Let $U$ be bounded nonempty open in $\mathbb R^d$.
+Suppose that along a sequence $R\to\infty$ there are $m_R$
+rigid copies of $U$ in $S_R=B\times(0,R)^r$.
+Assume that for each such configuration the quantity $\alpha$
+of Section~\ref{ap:section} with $\Lambda=\{0\}$ is at most
+$\alpha_0\in[0,1]$, and
+\[
+ \frac{m_R|U|}{R^r|B|}\longrightarrow \rho,\qquad
+                      1/2\le \rho\le 2.
+\]
+The ratio includes the volumes of all copies, counting overlaps
+with multiplicity. This allows an overlap set of positive volume.
+In the periodic case one may simply take all copies contained
+in each product box, since the contribution of cells intersecting
+the end faces is $O(R^{r-1})$ for a fixed lattice and bounded sets.
+The overlap fractions of these finite configurations converge to the periodic fraction. With several representatives in a
+cell they need not lie below it at every finite size. The estimates of Theorem~\ref{ap:all} then hold with every
+$\alpha_0\in[0,1]$ above the periodic fraction, and by continuity with the periodic fraction itself. If the periodic fraction is one, take $\alpha_0=1$.
+
+In this section $B$ is the base, $B(U)$ is the chord integral of Section~\ref{cs:section}, and $B_d$ is the function of
+Section~\ref{ts:fillersection}.
+
+\begin{theorem}\label{ap:all}
+Let $B$, $U$, $\rho$ and $\alpha_0$ be as above, and fix $k>0$. In the case $r=1$ assume the non-strict P\'olya bound
+$N_B(E)\le L_{0,n}|B|E^{n/2}$ for $0<E\le9k^2/4$. No such condition is needed if $r\ge2$.
+Set $M=k^2\mathcal T(U)/|U|$ and
+\[
+     g_d(M)=
+     \begin{cases}
+       (1+M)^{-2},& d=2,\\
+       ((1+M)\log(e+M))^{-1},& d\ge3.
+     \end{cases}
+\]
+For $0<x\le1$ put $\Phi(x)=x$ if $n=0$ and
+$\Phi(x)=x/B_d(x)$ if $n>0$, using Section~\ref{ts:fillersection}.
+Then, with $L=L_{0,d}$,
+\[
+       \rho\,\frac{N_U(k^2)}{L k^d |U|}
+             \le 1-c_d \Phi(g_d(M))+C_d\alpha_0^{1/(2d)}.
+\]
+For any chosen direction on $U$ we may also replace $g_d(M)$
+by $G_d(kB(U)/|U|)$ as in Theorem~\ref{cs:chord}.
+In addition, with $D_{kU}$ and $\mathcal G_d$ as in Section~\ref{ts:powersection}, write
+\[
+    h=\frac{D_{kU}}{|kU|},\qquad
+    Z=(1-\rho)_++\min(1,\rho)h .
+\]
+For every base dimension, including zero, one has
+\begin{equation}\label{ap:heat}
+       \rho\,\frac{N_U(k^2)}{L k^d |U|}
+           \le 1-c_d\mathcal G_d(Z)+C_d\alpha_0^{1/(2d)} .
+\end{equation}
+\end{theorem}
+\begin{proof}
+We work at $q=(1+\zeta)k$ with $0<\zeta<1/2$. Extract
+the pieces of Theorem~\ref{ap:disjoint} at $k$, and let $F_R$
+be their disjoint union. In particular
+$\mathcal T(F_R)\le m_R\mathcal T(U)$. Write
+\[
+        Y=\limsup_{R\to\infty}
+                    \frac{N_{F_R}(q^2)}{L R^r |B|q^d}.
+\]
+Separation of variables and Riemann sums on the positive
+orthant give
+\[
+ \lim_{R\to\infty}R^{-r} N_{S_R}(q^2)
+      =L_{0,r} R_{r/2}(B,q^2)\le L|B|q^d .
+\]
+In dimension zero we take one zero eigenvalue.
+The inequality follows by Berezin for $r\ge2$, and by
+integrating the assumed bound for $r=1$.
+
+If $n>0$, put $D=D_B((n+2)/(12q^2))/|B|$ in the notation
+of \cite[Theorem~3.2]{Means}. The upper bound has the
+additional factor $1-c_dD$. Indeed for $r\ge2$ this
+follows from that theorem by monotonicity of the loss. For
+$r=1$ integrate the nonnegative base count deficit against
+$\tfrac12(q^2-x)^{-1/2}\ge1/(2q)$ on $0<x<q^2$, then use
+the same theorem at order one. For $n=0$ put $D=0$.
+By inclusion $Y\le1-c_d D$.
+
+Moreover $D_{q S_R}/|q S_R|\le C_d D+o(1)$.
+For $n>0$ test with the minimizer on $q B$ times a cutoff on
+the cube, equal to one except in its unit boundary layer, between
+zero and one and with bounded gradient. The layer costs $o(1)$
+in relative units. The base term is controlled by $C_d D$
+since the times $1/q^2$ and $(n+2)/(12q^2)$ are comparable.
+For $n=0$ the cutoff alone suffices.
+
+Now apply Theorem~\ref{ts:filler} on $qF_R\subset q S_R$.
+For each fixed $0<t<1/32$ we get
+\[
+        Y\le 1-c_dt+C_d B_d(t)D+C_dt\Psi_d(t) M
+\]
+since $q/k<3/2$ and $\rho\le2$. Take $t=c'_d g_d(M)$, with
+$c'_d$ small enough that the last term is at most $c_dt/2$.
+This is possible uniformly since for $d\ge3$ one has
+$M t\log(\mathrm e/t)\le C c'_d(1+|\log c'_d|)$.
+For $n=0$ this gives $Y\le1-c_dt/2$ directly.
+For $n>0$ use inclusion if $D\ge c''_d t/B_d(t)$
+and the last display otherwise, with $c''_d$ sufficiently small.
+In both cases we obtain $Y\le1-c'''_d\Phi(g_d(M))$.
+
+Finally
+\[
+ \rho\,\frac{N_U(k^2)}{L k^d |U|}
+        \le(1+\zeta)^dY+C_d \rho \zeta^{-1}\alpha_0^{1/d}.
+\]
+For $\alpha_0>0$ sufficiently small choose $\zeta=\alpha_0^{1/(2d)}$.
+For zero overlap let $\zeta\downarrow0$, and for larger overlaps
+increase the error constant using the free heat estimate.
+For the alternative bound transport the chosen direction with
+each rigid motion. Each retained piece has chord integral no
+larger than the original one. Use the second alternative in
+\eqref{ts:fillerbound}, replacing $\Psi_d(t) M$ by
+$H_d(t) kB(U)/|U|$ up to dimensional constants. The choice
+$t=c'_dG_d(kB(U)/|U|)$ works by the same logarithm estimate
+with the logarithm squared in dimensions at least three.
+
+\paragraph{The heat loss estimate.}
+For the same extracted pieces, let
+\[
+  z_R=1-\frac{\int v_{qF_R}}{|q S_R|},\qquad h_q=\frac{D_{qU}}{|qU|}.
+\]
+Each piece is contained in the corresponding copy. Domain
+monotonicity of the integral of the minimizer and additivity give
+$\liminf z_R\ge1-\rho+\rho h_q$.
+By scaling the variational problem, $h_q\ge(k/q)^2h$.
+The total volume counted in excess of the union is at most
+$\alpha_0 m_R|U|$, so $(\rho-1)_+\le2\alpha_0$.
+It follows that $\liminf z_R\ge(4/9)Z-2\alpha_0$.
+
+Theorem~\ref{ts:stability} with zero potential, the bounded
+derivative of $\mathcal G_d$ and its comparison under halving give
+\[
+         Y\le1-c_d\mathcal G_d(Z)+C_d(D+\alpha_0).
+\]
+Take a sufficiently small fixed positive multiple of this
+inequality in a convex combination with $Y\le1-c'_d D$
+from inclusion. This absorbs the entire base error. The same
+choice of $\zeta$ as above proves \eqref{ap:heat}.
+\end{proof}
+
+For example, in any direction,
+$h\ge c/(1+kB(U)/|U|)$. Dropping all but that directional
+derivative in the variational integral gives a contribution
+at least $2\tanh(l/2)$ on each interval of length $l$ in $kU$,
+by solving the one-dimensional equation with zero endpoints.
+This slicing is valid first on compact tests and then by density.
+Use $2\tanh(l/2)\ge c l/(1+l)$ and Jensen's inequality with
+uniform volume measure. In particular when $d\ge3$ and the
+base has positive dimension, \eqref{ap:heat} gives a gain
+of order at least
+\[
+   \frac{c_d}{(1+M')\log^4(\mathrm e+M')},\qquad M'=kB(U)/|U|,
+\]
+before the overlap error.
+
+\begin{corollary}\label{ap:stacks}
+Fix $d=m+1\ge3$ and $v_0>0$. Let $U$ be bounded, open and
+nonempty. Assume almost every section by hyperplanes orthogonal
+to a fixed axis is convex or empty, and is contained in a translate of
+an orthogonal box of fixed orientation and sides
+$b_1\le\cdots\le b_m$, where the translation may depend on the height. Write $a$ for the one-dimensional measure
+of the projection on the axis and suppose
+$|U|\ge v_0 a\prod_{j=1}^m b_j$.
+There are $c,\epsilon>0$ depending only on $d,v_0$ such that
+the following holds. Suppose that for some $B$ and $r$ there are configurations as at the beginning of this section with
+$\rho\ge1-\epsilon$ and $\alpha_0\le\epsilon$. If $r=1$, suppose also that $N_B(E)\le L_{0,n}|B|E^{n/2}$ for every $E>0$. Then
+\[
+ L_{0,d}|U| k^d-N_U(k^2)\ge c\frac{|U|k^d}{1+k b_1}
+                         \qquad(k>0).
+\]
+\end{corollary}
+\begin{proof}
+For $kb_1$ above a fixed $K=K(d,v_0)$ the uniform box
+estimate in Section~\ref{ap:boxes} suffices. Otherwise
+$\mathcal T(U)\le |U|/\lambda_1(U)$ by the variational formula.
+Slicing on lines parallel to the shortest side and applying the
+interval inequality to compact tests gives $\lambda_1(U)\ge\pi^2/b_1^2$.
+Therefore $M\le K^2/\pi^2$. The saving in Theorem~\ref{ap:all}
+is bounded below by a positive constant before subtracting the
+overlap error. Choose $\epsilon$ so small that the error and
+$\epsilon$ itself each cost at most one quarter of that constant.
+Division by $\rho$ gives the claim.
+\end{proof}
+
+In particular, one may use the actual projection onto the
+base and a common lattice in any $r$-plane of the horizontal
+space. In this case $\rho=|U|/(v|B|)$ with $v$ the covolume,
+and we may take $\alpha_0$ to be the overlap fraction of the
+single set with its lattice translates. Each finite configuration
+has fraction at most $\alpha_0$, since omitting neighbors can only
+decrease the affected part of each copy. Only copies within a
+fixed distance of the end faces can lose neighbors, so the finite
+fractions converge to $\alpha_0$ when all contained copies are taken. In dimension three and $r=1$ the projected planar
+set has intervals or empty sections almost everywhere, so the
+base hypothesis holds by \cite[Theorem~1.1]{Intervals}.
+As an example, suppose $|U|\ge(1-\eta)a\prod b_j$ for a
+sufficiently small dimensional $\eta>0$. Take the lattice
+generated by the sides of the box in the entire horizontal
+space. There is no overlap and $\rho\ge1-\eta$, proving the
+conclusion without any regularity of the motion of the boxes.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\small
+\begin{thebibliography}{99}
+\bibitem{Polya} G. P\'olya, \emph{Mathematics and plausible reasoning, Vol. II: Patterns of plausible inference}, Princeton University Press, Princeton, 1954.
+\bibitem{Urakawa} H. Urakawa, \emph{Lower bounds for the eigenvalues
+of the fixed vibrating membrane problems},
+\href{https://doi.org/10.2748/tmj/1178228846}{T\^ohoku Math. J. 36 (1984), 185--189}.
+\bibitem{Coleman} N. Coleman, \emph{Bounding eigenvalues with packing density},
+\href{https://arxiv.org/abs/1508.07346v2}{arXiv:1508.07346v2}.
+\bibitem{FLP} P. Freitas, J. Lagac\'e and J. Payette,
+\emph{Optimal unions of scaled copies of domains and P\'olya's conjecture},
+\href{https://doi.org/10.4310/ARKIV.2021.v59.n1.a2}{Ark. Mat. 59 (2021), 11--51}.
+\bibitem{Laptev} A. Laptev, \emph{Dirichlet and Neumann eigenvalue
+problems on domains in Euclidean spaces}, J. Funct. Anal. 151 (1997), 531--545.
+\bibitem{JL} R. Jiang and F. Lin, \emph{P\'olya's conjecture up to
+$\epsilon$-loss and quantitative estimates for the remainder of Weyl's law},
+\href{https://doi.org/10.1002/cpa.70058}{Comm. Pure Appl. Math. (2026), e70058}. Numbering follows \href{https://arxiv.org/abs/2507.04307v4}{arXiv:2507.04307v4}.
+\bibitem{Blanchi} L. Blanchi, \emph{Lower bounds for Dirichlet eigenvalues by transverse Fourier multipliers}, \href{https://hexagonmath.org/2612.03994v2}{Hexagon 2612.03994v2} (2026).
+\bibitem{Berezin} F. A. Berezin, \emph{Covariant and contravariant symbols of operators}, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{36} (1972), 1134--1167.
+\bibitem{CCLP} A. Carbotti, S. Cito, D. A. La Manna and D. Pallara,
+\emph{Stability of the Gaussian Faber--Krahn inequality},
+\href{https://arxiv.org/abs/2312.05146v2}{arXiv:2312.05146v2}.
+\bibitem{BeckJerison} T. Beck and D. Jerison,
+\emph{The Friedland--Hayman inequality and Caffarelli's contraction theorem},
+\href{https://arxiv.org/abs/2102.00571v1}{arXiv:2102.00571v1}.
+\bibitem{Means} D. Goel, \emph{A Positive Fraction of Every Drum's Modes Obeys P\'olya's (1954) Conjecture, and So Do All Riesz Means from Order 19/20}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25660977}{doi:10.5281/zenodo.25660977}.
+\bibitem{Intervals} D. Goel, \emph{P\'olya's (1954) Drum Conjecture Holds for Every Solid Stacked from Round Disks, Including Every 3D Ellipsoid}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25649530}{doi:10.5281/zenodo.25649530}.
+\bibitem{Phase} D. Goel, \emph{Every Drum of Finite Perimeter Obeys P\'olya's (1954) Conjecture at High Enough Pitch, and Planar Ones at Every Pitch Once Stretched Enough}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25655098}{doi:10.5281/zenodo.25655098}. The letters A and B in numbers mark Parts~A and~B of version~2. Without the letter the same numbers stand in \href{https://doi.org/10.5281/zenodo.25661215}{doi:10.5281/zenodo.25661215} (Part~A) and \href{https://doi.org/10.5281/zenodo.25661291}{doi:10.5281/zenodo.25661291} (Part~B).
+\end{thebibliography}
+\end{document}
