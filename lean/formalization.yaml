@@ -1,0 +1,148 @@
+version: v0.4
+project:
+  name: "Dirichlet packing gains, with stability and overlap bounds from cited estimates"
+  description: "In dimensions at least two, Theorems 2.1 and 4.1 improve the classical packing bound for disjoint rigid copies of a bounded nonempty open tile inside large cubes. Theorem 5.1 gives torsion and chord savings for nonempty open subsets of products of a bounded nonempty open base of positive dimension with a cube of dimension at least two. Theorem 6.1 gives the lower-energy filling estimate. These four results need no extra proof hypotheses. Given real transfer, Theorem 3.1 treats bounded open sets inside bounded open containers of positive volume with a bounded measurable nonnegative attractive potential. The equality criterion uses zero potential. Theorem 7.1 and Corollary 7.3 use Gaussian inequalities for a finite family of bounded open sets of positive total volume, with relative frequency increase strictly between zero and one half. Given section comparisons, localization and translation estimates, Proposition 8.1 gives the high-frequency bound for bounded nonempty open stacks satisfying the convex section, translated box and filling conditions in dimension at least three. Theorem 9.1 uses the phase and Gaussian inputs for almost packings in products. Corollary 9.2 uses all the inputs for the stack result under additional packing conditions. The exact ranges and dependencies are given for each statement below."
+  authors: [Dave Goel]
+  license: CC-BY-NC-SA-4.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.SP, math.AP]
+  msc2020: [35P15, 35P20, 52C17, 49R05]
+sources:
+- title: "The Classical Packing Bound for Dirichlet Drum Eigenvalues Always Has Room to Spare, and Slight Overlap of the Copies Costs Little"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25665550
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25665550
+  relationship: formalizes
+  note: "Theorem numbers as in version 1 of the paper, DOI 10.5281/zenodo.25665551."
+- title: "Every Drum of Finite Perimeter Obeys Pólya's (1954) Conjecture at High Enough Pitch, and Planar Ones at Every Pitch Once Stretched Enough"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25668187
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25668187
+  relationship: other
+  note: "Version 2 of DOI 10.5281/zenodo.25655098. The proofs of Theorem 2.1 and Proposition 2.3 give the real finite estimate RealTransfer used in Theorem 3.1, Theorem 9.1 and Corollary 9.2. Proposition 8.1 and Corollary 9.2 use the packet comparisons A2, including the refinement in the proof of A8.2, StripLocalization from the proof of A10.2, and B1 from B1.1."
+- title: "Stability of the Gaussian Faber–Krahn inequality"
+  authors: [A. Carbotti, S. Cito, D. A. La Manna, D. Pallara]
+  id: "arXiv:2312.05146v2"
+  type: paper
+  location: https://arxiv.org/abs/2312.05146v2
+  relationship: other
+  note: "Equation (2.6) on compact tests and Proposition 2.4 including its proof give the Gaussian inputs StandardFK and Profile in Theorems 7.1 and 9.1 and Corollaries 7.3 and 9.2."
+- title: "The Friedland–Hayman inequality and Caffarelli's contraction theorem"
+  authors: [T. Beck, D. Jerison]
+  id: "arXiv:2102.00571v1"
+  type: paper
+  location: https://arxiv.org/abs/2102.00571v1
+  relationship: other
+  note: "Theorem 3.3 gives Complementary, the inequality on complementary Gaussian half-spaces used in Theorems 7.1 and 9.1 and Corollaries 7.3 and 9.2."
+- title: "A Positive Fraction of Every Drum's Modes Obeys Pólya's (1954) Conjecture, and So Do All Riesz Means from Order 19/20"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25666736
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25666736
+  relationship: background
+  note: "Version 2 of DOI 10.5281/zenodo.25660977. The Lean proofs of Theorems 3.2 and 8.1 are included here."
+- title: "Pólya's (1954) Drum Conjecture Holds for Every Solid Stacked from Round Disks, Including Every 3D Ellipsoid"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25667559
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25667559
+  relationship: other
+  note: "Version 2, Theorem 1.1 in dimension two. PlanarBallBound gives the strict base estimate at all positive energies in the supplementary application one_horizontal, with height as the first coordinate. This application is outside the comparison."
+related_formalizations:
+- id: "https://github.com/david44hello/paper_riesz_means_below_order_one/tree/e37cdfccf75b50a17b35a961a9b2f0bb15f901fa/lean"
+  relationship: builds-on
+  note: "Drum supplies Riesz and strict count comparisons. The present proofs give the packing, stability, extraction and stack estimates."
+- id: "https://github.com/david44hello/paper_polya-conjecture-dirichlet-eigenvalue-sums/tree/235abcba84b8c7b74e35f937a65e626cf8c86654/lean/PolyaSums"
+  relationship: builds-on
+  note: "The spectral layer argument adapts the beta integral to the smooth variational core."
+- id: "https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8"
+  relationship: builds-on
+  note: "The heat kernel and Sobolev theory use the included TauCeti sources."
+- id: "https://github.com/google-deepmind/formal-papers/tree/da9b15ab8c9721efc19d9b9763e6ece65ddc7db7/PaperLib"
+  relationship: builds-on
+  note: "The included Formal Papers modules supply heat kernel properties and variational spectral tools."
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: "Dirichlet packing gains, with stability and overlap bounds from cited estimates"
+  abstract: "In dimensions at least two, Theorems 2.1 and 4.1 improve the classical packing bound for disjoint rigid copies of a bounded nonempty open tile inside large cubes. Theorem 5.1 gives torsion and chord savings for nonempty open subsets of products of a bounded nonempty open base of positive dimension with a cube of dimension at least two. Theorem 6.1 gives the lower-energy filling estimate. These four results need no extra proof hypotheses. Given real transfer, Theorem 3.1 treats bounded open sets inside bounded open containers of positive volume with a bounded measurable nonnegative attractive potential. The equality criterion uses zero potential. Theorem 7.1 and Corollary 7.3 use Gaussian inequalities for a finite family of bounded open sets of positive total volume, with relative frequency increase strictly between zero and one half. Given section comparisons, localization and translation estimates, Proposition 8.1 gives the high-frequency bound for bounded nonempty open stacks satisfying the convex section, translated box and filling conditions in dimension at least three. Theorem 9.1 uses the phase and Gaussian inputs for almost packings in products. Corollary 9.2 uses all the inputs for the stack result under additional packing conditions. The exact ranges and dependencies are given for each statement below."
+status:
+  scope: "Ten statements of version 1 are compared. Four have no extra proof hypotheses. Six use the real phase estimate, Gaussian inequalities or estimates for sections as specified in each theorem. The five supporting lemmas are in the library only."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Gemini, ChatGPT]
+    tool_setup: "Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: "The Dirichlet min–max definition and the torsion quotient use compact smooth tests. The strict index on the torus is tested on the trigonometric polynomial form core. RealTransfer is a finite real comparison. A2 bounds the comparisons for separated packet lists. StripLocalization uses the same index as A2 for the empty list. The Gaussian inputs quantify over a common profile."
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: DrumPacking.Paper
+  statements:
+  - source: "Theorem 2.1. In dimension at least two, the nested torsion estimate holds for bounded open sets F inside S and 0 < t < 1/32. The packing estimate uses a bounded nonempty open tile, disjoint rigid copies in cubes, their upper density and any positive frequency."
+    lean: DrumPacking.Paper.theorem_2_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1. Given RealTransfer, the count estimate holds in dimension at least two for bounded open sets F inside S with positive enclosing volume. The attractive potential on F is measurable and lies between zero and a fixed positive bound almost everywhere. The enclosing error drops out for a cube. The asymptotic criterion concerns zero potential and sequences with negligible relative enclosing loss."
+    lean: DrumPacking.Paper.theorem_3_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.1. In dimension at least two, the nested chord estimate for 0 < t < 1/32 uses a bounded open container and a finite disjoint union of bounded open pieces inside it with a unit direction on each piece. The packing bound uses a bounded nonempty open tile, disjoint rigid copies in cubes, their upper density, any positive frequency and any unit direction."
+    lean: DrumPacking.Paper.theorem_4_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 5.1. At each positive frequency the estimates apply to any nonempty open subset of the product of a bounded nonempty open base of positive dimension and a cube of dimension at least two and positive finite side length. The chord estimate uses a finite disjoint decomposition into bounded open pieces with unit directions in the cube factor."
+    lean: DrumPacking.Paper.theorem_5_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 6.1. In dimension at least two, for 0 < t < 1/32, lower-energy exterior filling gives the smaller of the torsion and chord costs. The enclosing set is bounded and open with positive volume. The inner set is a finite disjoint union of bounded open pieces with a unit direction on each piece."
+    lean: DrumPacking.Paper.theorem_6_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 7.1. Given StandardFK, Profile and Complementary for a common function. In dimension at least two, take a finite family of bounded open sets of positive total volume and a discrete translation subgroup. At each positive frequency one choice of open subsets has pairwise disjoint translates and works for every relative frequency increase strictly between zero and one half."
+    lean: DrumPacking.Paper.theorem_7_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 7.3. Given StandardFK, Profile and Complementary for a common function. In dimension at least two, the container estimate applies to a finite family of bounded open sets of positive total volume inside a bounded open container. The subgroup is trivial, k > 0, 0 < ζ < 1/2 and 0 < t < 1/32."
+    lean: DrumPacking.Paper.corollary_7_3
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 8.1. Given A2 and StripLocalization for one common Hemisphere per transverse dimension m ≥ 2, and the translation bound B1. The ambient dimension is m + 1. A bounded nonempty open stack must have almost every section convex and inside a translate of a fixed box and satisfy the positive filling condition relative to the measure of occupied heights times the box volume. Positive frequency times the shortest box side must reach a threshold depending only on dimension and filling."
+    lean: DrumPacking.Paper.proposition_8_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 9.1. Given RealTransfer and the Gaussian estimates StandardFK, Profile and Complementary for a common function, take a bounded nonempty open tile in dimension at least two and a bounded nonempty open base. At least one coordinate is free. The common positive side length in the free directions tends to infinity. Product configurations have limiting copy-volume density counting multiplicity in [1/2,2] and overlap at most α in [0,1] for collections of positive volume. At frequency k > 0 the hypothesis for one free coordinate is the base bound for positive energies up to 9k²/4. The chord estimate allows any unit direction."
+    lean: DrumPacking.Paper.theorem_9_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 9.2. Given RealTransfer, the Gaussian estimates StandardFK, Profile and Complementary with one common profile across dimensions, and the section and translation inputs of Proposition 8.1 (A2 and StripLocalization for a common Hemisphere per transverse dimension, and B1). The ambient dimension is m + 1 with m at least two. The bounded nonempty open stack satisfies the convex section, fixed translated box and positive filling conditions of that proposition. The common positive side length in the free directions tends to infinity. Product configurations have a bounded nonempty open base, at least one free coordinate, limiting copy-volume density counting multiplicity in [1/2,2] sufficiently near one from below or higher, and overlap bounded by a sufficiently small α in [0,1] for collections of positive volume. With one free coordinate the base bound is required at every positive energy. The saving holds at all positive frequencies."
+    lean: DrumPacking.Paper.corollary_9_2
+    module: RegistryChallenge
+    status: proved
